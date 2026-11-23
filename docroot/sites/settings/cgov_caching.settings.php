@@ -31,6 +31,8 @@ if (CGovSettingsUtil::isAcquia()) {
     // Setup proper .edgerc path for Akamai module.
     $ah_group = isset($_ENV['AH_SITE_GROUP']) ? $_ENV['AH_SITE_GROUP'] : NULL;
     $config['akamai.settings']['edgerc_path'] = "/mnt/files/{$_ENV['AH_SITE_GROUP']}.{$_ENV['AH_SITE_ENVIRONMENT']}/cgdp/edgerc";
-    $config['akamai.settings']['basepath'] = 'https://' . $domain;
+    // Akamai 5.1+ purges from base_urls; basepath is deprecated and removed
+    // in akamai 6.0.0.
+    $config['akamai.settings']['base_urls'] = ['https://' . $domain];
   }
 }
