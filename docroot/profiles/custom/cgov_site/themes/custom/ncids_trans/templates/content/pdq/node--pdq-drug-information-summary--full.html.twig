@@ -3,7 +3,7 @@
 {% import '@ncids_trans/content/pdq/pdq_macros.twig' as pdqMacros %}
 <!-- ********************************* BEGIN Page Content ********************************** -->
 
-<article>
+<article class="cgdp-pdq-dis">
   <h1 class="nci-heading-h1">{{- node.label -}}</h1>
 
   {# Setup Macro Parameters #}
@@ -19,7 +19,7 @@
   {% if node.field_drug_info_type.value == 'single' %}
     {{ content.field_us_brand_name }}
     {% if node.field_fda_drug_label_url.uri %}
-      <div class="usa-prose cgdp-field-drug-info-type">
+      <div class="usa-prose cgdp-field-drug-info-type cgdp-field-fda-information-url">
         <a class="usa-link" href="{{ node.field_fda_drug_label_url.0.getUrl().toString() }}">FDA label information for this drug is available at DailyMed.</a>
       </div>
     {% endif %}
@@ -29,11 +29,7 @@
       <p>Each of the drugs in this combination is approved by the <a class="cgdp-definition-link" href="/publications/dictionaries/cancer-terms/def/454785" data-gloss-id="454785" data-gloss-dictionary="Cancer.gov" data-gloss-audience="Patient" data-gloss-lang="en">Food and Drug Administration (FDA)</a> to treat cancer or conditions related to cancer.</p>
     </div>
   {% endif %}
-  <div class="cgdpl resize-content">
-    <div id="cgvBody" class="pdqdruginfosummary">
-      {{ content.body }}
-    </div>
-  </div>
+  {{ content.field_article_body }}
 
   <footer class="cgdp-article-footer">
     {{ content.field_related_resources }}

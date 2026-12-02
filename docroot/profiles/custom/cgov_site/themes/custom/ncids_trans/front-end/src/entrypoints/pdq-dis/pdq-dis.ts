@@ -1,7 +1,9 @@
-import './pdq-dis-legacy.scss';
 import './pdq-dis.scss';
 
+import cgdpArticleBodyInit from '../../lib/components/cgdp-article-body';
+import cgdpDefinitionInit from '../../lib/components/cgdp-definition';
 import cgdpRelatedResourcesInit from '../../lib/components/cgdp-related-resources';
+import { bodyLinkAnalyticsHelper } from '../../lib/core/analytics/inner-page-analytics-tracker';
 
 declare global {
 	/** This is the general CDE Configuration Information. */
@@ -19,23 +21,24 @@ declare global {
 
 const onDOMContentLoaded = () => {
 	initializePdqAudio();
-	citAnchorLinks();
+	cgdpArticleBodyInit();
+	initializePdqDisFieldLinkTracking();
+	cgdpDefinitionInit(true);
 	cgdpRelatedResourcesInit();
 };
 
 document.addEventListener('DOMContentLoaded', onDOMContentLoaded);
 
-// Fix citation anchor links. Slashes in the original fragment can cause
-// analytics code to treat the fragment as an invalid selector.
-const citAnchorLinks = () => {
-	document.getElementById('cgvBody')?.addEventListener('click', (event) => {
-		const anchor = (event.target as HTMLElement | null)?.closest('a');
-		if (anchor instanceof HTMLAnchorElement && anchor.hash.includes('#cit/')) {
-			event.preventDefault();
-			window.location.hash = anchor.hash.replace('#cit/', '');
-		}
-	});
-};
+const PDQ_DIS_TRACKED_FIELDS = [
+	{
+		selector: '.cgdp-field-drugs-in-combination',
+		componentType: 'Drugs in Combination',
+	},
+	{
+		selector: '.cgdp-field-fda-information-url',
+		componentType: 'FDA Information',
+	},
+];
 
 // Find pronunciation blocks on the page and wire up their auidio playback.
 const initializePdqAudio = () => {
@@ -68,4 +71,22 @@ const initializePdqAudio = () => {
 			});
 		});
 	});
+};
+
+/** Adds WYSIWYG link analytics to the tracked PDQ DIS fields. */
+export const initializePdqDisFieldLinkTracking = (): void => {
+	const pdqDisBody = document.querySelector<HTMLElement>('.cgdp-pdq-dis');
+	if (!pdqDisBody || pdqDisBody.dataset.eddlFieldLinkAnalyticsInit === 'true') {
+		return;
+	}
+
+	PDQ_DIS_TRACKED_FIELDS.forEach(({ selector, componentType }) => {
+		bodyLinkAnalyticsHelper(pdqDisBody, 0, {
+			selector,
+			componentType,
+			maxLinkTextLength: 50,
+		});
+	});
+
+	pdqDisBody.dataset.eddlFieldLinkAnalyticsInit = 'true';
 };
