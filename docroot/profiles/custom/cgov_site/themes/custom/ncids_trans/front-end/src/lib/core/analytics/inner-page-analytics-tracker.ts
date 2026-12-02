@@ -18,6 +18,16 @@ enum LinkTypes {
 	Other = 'Other',
 }
 
+/** Configuration for body link analytics. */
+export interface BodyLinkAnalyticsOptions {
+	/** Selector for the content blocks containing the links to track. */
+	selector?: string;
+	/** Analytics component type for tracked links. */
+	componentType?: string;
+	/** Optional maximum length for the tracked link text. */
+	maxLinkTextLength?: number;
+}
+
 /**
  * Gets the analytics type for a link.
  * @param link the link that was clicked.
@@ -52,20 +62,31 @@ const getLinkType = (link: HTMLAnchorElement): LinkTypes => {
  * Body Link Click Handler
  * @param totalLinks
  * @param sectionIndex
- * @param location
+ * @param componentType
+ * @param maxLinkTextLength
  * @returns
  */
 const bodyLinkClickHandler =
-	(totalLinks: HTMLAnchorElement[], sectionIndex: number) => (evt: Event) => {
+	(
+		totalLinks: HTMLAnchorElement[],
+		sectionIndex: number,
+		componentType: string,
+		maxLinkTextLength?: number
+	) =>
+	(evt: Event) => {
 		const target = evt.currentTarget as HTMLAnchorElement;
 		const analyticsEventName = 'Inner:WYSIWYG:LinkClick';
 		const linkType = getLinkType(target);
-		const linkText = target.textContent?.trim() || '_ERROR_';
+		const rawLinkText = target.textContent?.trim() || '_ERROR_';
+		const linkText =
+			maxLinkTextLength === undefined
+				? rawLinkText
+				: rawLinkText.slice(0, maxLinkTextLength);
 		const linkPosition = totalLinks.indexOf(target) + 1;
 
 		const trackingObject = {
 			location: 'Body',
-			componentType: 'WYSIWYG',
+			componentType,
 			linkType,
 			linkText,
 			totalLinks: totalLinks.length,
@@ -79,16 +100,19 @@ const bodyLinkClickHandler =
  * Body Link Analytics Helper
  * @param bodySection
  * @param sectionIndex
- * @param classString
+ * @param options
  */
 export const bodyLinkAnalyticsHelper = (
 	bodySection: HTMLElement,
 	sectionIndex: number,
-	classString?: string
+	{
+		selector = '.usa-prose--ncids-full-html',
+		componentType = 'WYSIWYG',
+		maxLinkTextLength,
+	}: BodyLinkAnalyticsOptions = {}
 ) => {
-	const className = classString || '.usa-prose--ncids-full-html';
 	const wysiwygBlocks = bodySection.querySelectorAll(
-		className
+		selector
 	) as NodeListOf<HTMLElement>;
 
 	wysiwygBlocks.forEach((block) => {
@@ -103,7 +127,12 @@ export const bodyLinkAnalyticsHelper = (
 		filteredLinks.forEach((link) => {
 			link.addEventListener(
 				'click',
-				bodyLinkClickHandler(filteredLinks, sectionIndex)
+				bodyLinkClickHandler(
+					filteredLinks,
+					sectionIndex,
+					componentType,
+					maxLinkTextLength
+				)
 			);
 		});
 	});
