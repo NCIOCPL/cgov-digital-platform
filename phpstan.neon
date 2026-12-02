@@ -30,12 +30,6 @@ parameters:
       message: "#Access to an undefined property Drupal\\\\Core\\\\Field\\\\FieldItemListInterface(\\<[^>]*\\>)?\\:\\:#"
       reportUnmatched: false
     -
-      ## Ignoring a deprecation with PHPUnit 9.6 that does not have a replacement. The fix will most likely
-      ## to be rewriting the test cases, which will be out of scope for the Drupal 10 upgrade.
-      ## See https://github.com/NCIOCPL/cgov-digital-platform/issues/3945
-      message: "#Call to deprecated method withConsecutive\\(\\) of class PHPUnit\\\\Framework\\\\MockObject\\\\Builder\\\\InvocationMocker.#"
-      reportUnmatched: false
-    -
       ## This ignore sucks. However claimItem only returns an object, it
       ## should probably return an interface, or something else, but it
       ## does not. We have no way of saying an object has random properties.
