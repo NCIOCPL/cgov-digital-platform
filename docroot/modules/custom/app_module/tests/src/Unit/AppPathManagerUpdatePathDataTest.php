@@ -102,13 +102,16 @@ class AppPathManagerUpdatePathDataTest extends AppPathManagerTestBase {
    */
   public function testGoodEntityNoAlias() {
 
+    $expected_conditions = [
+      ['path', '/node/22', '='],
+      ['langcode', 'en', '='],
+    ];
     $this->entityQuery
       ->expects($this->exactly(2))
       ->method('condition')
-      ->withConsecutive(
-        ['path', '/node/22', '='],
-        ['langcode', 'en', '='],
-      );
+      ->willReturnCallback(function ($field, $value = NULL, $operator = NULL) use (&$expected_conditions) {
+        $this->assertEquals(array_shift($expected_conditions), [$field, $value, $operator]);
+      });
 
     $this->entityQuery
       ->expects($this->exactly(1))
@@ -161,17 +164,17 @@ class AppPathManagerUpdatePathDataTest extends AppPathManagerTestBase {
       'langcode' => 'en',
     ];
 
+    $expected_conditions = [
+      ['path', '/node/22', '='],
+      ['langcode', 'en', '='],
+    ];
     $this->entityQuery
       ->expects($this->exactly(2))
       ->method('condition')
-      ->withConsecutive(
-        ['path', '/node/22', '='],
-        ['langcode', 'en', '=']
-      )
-      ->willReturnOnConsecutiveCalls(
-        $this->entityQuery,
-        $this->entityQuery
-      );
+      ->willReturnCallback(function ($field, $value = NULL, $operator = NULL) use (&$expected_conditions) {
+        $this->assertEquals(array_shift($expected_conditions), [$field, $value, $operator]);
+        return $this->entityQuery;
+      });
 
     $this->entityQuery
       ->expects($this->exactly(1))
@@ -257,13 +260,16 @@ class AppPathManagerUpdatePathDataTest extends AppPathManagerTestBase {
       'langcode' => 'en',
     ];
 
+    $expected_conditions = [
+      ['path', '/node/22', '='],
+      ['langcode', 'en', '='],
+    ];
     $this->entityQuery
       ->expects($this->exactly(2))
       ->method('condition')
-      ->withConsecutive(
-        ['path', '/node/22', '='],
-        ['langcode', 'en', '=']
-      );
+      ->willReturnCallback(function ($field, $value = NULL, $operator = NULL) use (&$expected_conditions) {
+        $this->assertEquals(array_shift($expected_conditions), [$field, $value, $operator]);
+      });
 
     $this->entityQuery
       ->expects($this->exactly(1))
