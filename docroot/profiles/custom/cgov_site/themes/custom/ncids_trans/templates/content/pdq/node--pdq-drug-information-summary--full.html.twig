@@ -3,7 +3,7 @@
 {% import '@ncids_trans/content/pdq/pdq_macros.twig' as pdqMacros %}
 <!-- ********************************* BEGIN Page Content ********************************** -->
 
-<article>
+<article class="cgdp-pdq-dis">
   <h1 class="nci-heading-h1">{{- node.label -}}</h1>
 
   {# Setup Macro Parameters #}
@@ -19,7 +19,7 @@
   {% if node.field_drug_info_type.value == 'single' %}
     {{ content.field_us_brand_name }}
     {% if node.field_fda_drug_label_url.uri %}
-      <div class="usa-prose cgdp-field-drug-info-type">
+      <div class="usa-prose cgdp-field-drug-info-type cgdp-field-fda-information-url">
         <a class="usa-link" href="{{ node.field_fda_drug_label_url.0.getUrl().toString() }}">FDA label information for this drug is available at DailyMed.</a>
       </div>
     {% endif %}
