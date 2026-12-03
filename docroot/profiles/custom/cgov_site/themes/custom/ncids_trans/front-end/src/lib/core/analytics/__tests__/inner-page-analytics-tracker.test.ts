@@ -238,7 +238,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[1]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -268,7 +268,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[2]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -298,7 +298,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[3]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -328,7 +328,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[4]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -358,7 +358,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[5]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -388,7 +388,7 @@ describe('Landing click tracker helper', () => {
 		const bodyLinks: HTMLCollectionOf<HTMLAnchorElement> =
 			document.getElementsByTagName('a');
 
-		bodyLinkAnalyticsHelper(introTextBody, 0, '.usa-prose');
+		bodyLinkAnalyticsHelper(introTextBody, 0, { selector: '.usa-prose' });
 		fireEvent.click(bodyLinks[0]);
 
 		expect(trackOtherSpy).toHaveBeenCalledWith(
@@ -403,6 +403,32 @@ describe('Landing click tracker helper', () => {
 				totalLinks: 6,
 				linkPosition: 1,
 			}
+		);
+	});
+
+	it('does not truncate link text unless a maximum length is configured', () => {
+		const trackOtherSpy = jest.spyOn(eddlUtil, 'trackOther');
+		const linkText =
+			'This link text is intentionally longer than fifty characters for regression coverage.';
+		document.body.innerHTML = `
+			<section class="cgdp-article-body__section">
+				<div class="usa-prose--ncids-full-html">
+					<a href="/long-link">${linkText}</a>
+				</div>
+			</section>`;
+
+		const articleBody = document.querySelector(
+			'.cgdp-article-body__section'
+		) as HTMLElement;
+		const link = document.querySelector('a') as HTMLAnchorElement;
+
+		bodyLinkAnalyticsHelper(articleBody, 0);
+		fireEvent.click(link);
+
+		expect(trackOtherSpy).toHaveBeenCalledWith(
+			'Inner:WYSIWYG:LinkClick',
+			'Inner:WYSIWYG:LinkClick',
+			expect.objectContaining({ linkText })
 		);
 	});
 });
