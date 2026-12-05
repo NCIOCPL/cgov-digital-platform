@@ -2,14 +2,13 @@ langcode: en
 status: true
 dependencies:
   config:
-    - field.storage.node.field_pdq_url
     - node.type.pdq_drug_information_summary
-id: node.pdq_drug_information_summary.field_pdq_url
-field_name: field_pdq_url
+id: node.pdq_drug_information_summary.title
+field_name: title
 entity_type: node
 bundle: pdq_drug_information_summary
-label: 'PDQ Summary URL'
-description: "Used by the content type's pathauto rule."
+label: 'Page Title'
+description: 'Drug name or combination therapy. Acts as Title (H1 heading) for the page. [SEO best practice: ≤ 75 characters, including spaces]'
 required: true
 translatable: true
 default_value: {  }

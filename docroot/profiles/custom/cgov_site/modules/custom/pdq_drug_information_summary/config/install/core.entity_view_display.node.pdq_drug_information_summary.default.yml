@@ -2,21 +2,31 @@ langcode: en
 status: true
 dependencies:
   config:
-    - field.field.node.pdq_drug_information_summary.body
+    - field.field.node.pdq_drug_information_summary.field_article_body
     - field.field.node.pdq_drug_information_summary.field_browser_title
     - field.field.node.pdq_drug_information_summary.field_date_display_mode
     - field.field.node.pdq_drug_information_summary.field_date_posted
+    - field.field.node.pdq_drug_information_summary.field_date_reviewed
     - field.field.node.pdq_drug_information_summary.field_date_updated
+    - field.field.node.pdq_drug_information_summary.field_drug_info_type
+    - field.field.node.pdq_drug_information_summary.field_drugs_in_combination
+    - field.field.node.pdq_drug_information_summary.field_fda_drug_label_url
+    - field.field.node.pdq_drug_information_summary.field_intro_text
     - field.field.node.pdq_drug_information_summary.field_meta_tags
     - field.field.node.pdq_drug_information_summary.field_page_description
     - field.field.node.pdq_drug_information_summary.field_pdq_audio_id
     - field.field.node.pdq_drug_information_summary.field_pdq_cdr_id
     - field.field.node.pdq_drug_information_summary.field_pdq_pronunciation_key
-    - field.field.node.pdq_drug_information_summary.field_pdq_url
+    - field.field.node.pdq_drug_information_summary.field_pretty_url
     - field.field.node.pdq_drug_information_summary.field_public_use
+    - field.field.node.pdq_drug_information_summary.field_related_resources
+    - field.field.node.pdq_drug_information_summary.field_site_section
+    - field.field.node.pdq_drug_information_summary.field_us_brand_name
     - node.type.pdq_drug_information_summary
   module:
     - cgov_core
+    - entity_reference_revisions
+    - link
     - options
     - text
     - user
@@ -28,107 +38,177 @@ targetEntityType: node
 bundle: pdq_drug_information_summary
 mode: default
 content:
-  body:
-    weight: 7
-    label: above
+  content_moderation_control:
     settings: {  }
     third_party_settings: {  }
-    type: text_default
-    region: content
-  content_moderation_control:
     weight: 0
     region: content
-    settings: {  }
+  field_article_body:
+    type: entity_reference_revisions_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: ''
     third_party_settings: {  }
+    weight: 7
+    region: content
   field_browser_title:
-    weight: 1
+    type: string
     label: hidden
     settings:
       link_to_entity: false
     third_party_settings: {  }
-    type: string
+    weight: 1
     region: content
   field_date_display_mode:
     type: list_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
     weight: 12
     region: content
-    label: above
-    settings: {  }
-    third_party_settings: {  }
   field_date_posted:
     type: cgov_date_formatter
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: cgov_display_date
+      display_strategy: all
+    third_party_settings: {  }
     weight: 4
     region: content
-    label: above
-    settings:
-      timezone_override: ''
-      format_type: cgov_display_date
-      display_strategy: all
-    third_party_settings: {  }
-  field_date_updated:
-    weight: 3
-    label: above
-    settings:
-      timezone_override: ''
-      format_type: cgov_display_date
-      display_strategy: all
-    third_party_settings: {  }
+  field_date_reviewed:
     type: cgov_date_formatter
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: cgov_display_date
+      display_strategy: all
+    third_party_settings: {  }
+    weight: 12
+    region: content
+  field_date_updated:
+    type: cgov_date_formatter
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: cgov_display_date
+      display_strategy: all
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_drug_info_type:
+    type: list_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 19
+    region: content
+  field_drugs_in_combination:
+    type: text_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 22
+    region: content
+  field_fda_drug_label_url:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_intro_text:
+    type: text_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 9
     region: content
   field_page_description:
-    weight: 6
+    type: string
     label: above
     settings:
       link_to_entity: false
     third_party_settings: {  }
-    type: string
+    weight: 6
     region: content
   field_pdq_audio_id:
-    weight: 9
+    type: number_integer
     label: above
     settings:
       thousand_separator: ''
       prefix_suffix: true
     third_party_settings: {  }
-    type: number_integer
+    weight: 9
     region: content
   field_pdq_cdr_id:
-    weight: 5
+    type: number_integer
     label: above
     settings:
       thousand_separator: ''
       prefix_suffix: true
     third_party_settings: {  }
-    type: number_integer
+    weight: 5
     region: content
   field_pdq_pronunciation_key:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
     weight: 10
-    label: above
-    settings:
-      link_to_entity: false
-    third_party_settings: {  }
-    type: string
     region: content
-  field_pdq_url:
-    weight: 11
+  field_pretty_url:
+    type: string
     label: above
     settings:
       link_to_entity: false
     third_party_settings: {  }
-    type: string
+    weight: 4
     region: content
   field_public_use:
-    weight: 8
+    type: list_key
     label: above
     settings: {  }
     third_party_settings: {  }
-    type: list_key
+    weight: 8
+    region: content
+  field_related_resources:
+    type: entity_reference_revisions_entity_view
+    label: above
+    settings:
+      view_mode: list_item_title
+      link: ''
+    third_party_settings: {  }
+    weight: 18
+    region: content
+  field_site_section:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_us_brand_name:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 21
     region: content
   links:
-    weight: 2
-    region: content
     settings: {  }
     third_party_settings: {  }
+    weight: 2
+    region: content
 hidden:
   field_meta_tags: true
   langcode: true

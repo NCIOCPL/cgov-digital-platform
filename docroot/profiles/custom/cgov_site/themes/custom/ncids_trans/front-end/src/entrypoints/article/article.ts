@@ -24,7 +24,9 @@ const cgdpIntroTextInit = () => {
 		if (articleBodySections) {
 			articleBodySections.forEach((sections, index) => {
 				const articleBody = sections as HTMLElement;
-				bodyLinkAnalyticsHelper(articleBody, index, '.usa-prose');
+				bodyLinkAnalyticsHelper(articleBody, index, {
+					selector: '.usa-prose',
+				});
 			});
 			introTextLinkTrackingHasInit = true;
 		}
