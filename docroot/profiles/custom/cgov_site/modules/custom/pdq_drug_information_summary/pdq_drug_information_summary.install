@@ -86,3 +86,17 @@ function pdq_drug_information_summary_update_10004(): void {
   $siteHelper = \Drupal::service('cgov_core.tools');
   $siteHelper->addContentTypePermissions('pdq_drug_information_summary', ['content_author']);
 }
+
+/**
+ * Remove the legacy CDR ID field from PDQ DIS nodes.
+ */
+function pdq_drug_information_summary_update_10005(): void {
+  $field = FieldConfig::loadByName(
+    'node',
+    'pdq_drug_information_summary',
+    'field_pdq_cdr_id'
+  );
+  if ($field) {
+    $field->delete();
+  }
+}
