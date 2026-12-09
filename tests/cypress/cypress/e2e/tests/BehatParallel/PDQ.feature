@@ -24,8 +24,9 @@ Feature: Perform tasks related to PDQ Import
     Then user saves the content page
 
   Scenario: Validate fields on PDQ Drug Information Summary
-    When user logs in with a role "pdq_user"
+    When user logs in with a role "simple_blocks"
     Given user navigates to "node/add/pdq_drug_information_summary"
+    When user selects test site section
     And user fills out the following fields
       | fieldLabel             | value              | field_name                         |
       | Title                  | Test Title         | title[0][value]                    |
@@ -34,7 +35,7 @@ Feature: Perform tasks related to PDQ Import
       | Date                   | 2023-06-08         | field_date_posted[0][value][date]  |
       | Date                   | 2023-06-08         | field_date_updated[0][value][date] |
       | Meta Description       | Test Description   | field_page_description             |
-      | PDQ Summary URL        | /pdq/testpage      | field_pdq_url                      |
+      | Pretty URL             | testpage           | field_pretty_url                   |
       | Pronunciation Audio ID | Audio ID           | field_pdq_audio_id                 |
       | Pronunciation Key      | Audio Key          | field_pdq_pronunciation_key        |
     And user fills out "Body" with "Lorem Ipsum"
@@ -44,9 +45,7 @@ Feature: Perform tasks related to PDQ Import
     And user selects "Published" from "Save as" dropdown
     Then user saves the content page
 
-  Scenario: Ability to Translate Content
+  Scenario: PDQ Workflow Enabled on PDQ Cancer Summary
     And I should see "Draft" and "Published" when I navigate to the following urls while logged in with the following users
       | URLs                                    | users    |
       | node/add/pdq_cancer_information_summary | pdq_user |
-      | node/add/pdq_drug_information_summary   | pdq_user |
-

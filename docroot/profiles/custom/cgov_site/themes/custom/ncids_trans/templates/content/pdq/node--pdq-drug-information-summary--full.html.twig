@@ -1,19 +1,44 @@
-{{ attach_library('ncids_trans/pdq') }}
+{{ attach_library('ncids_trans/pdq-dis') }}
 {% import '@ncids_trans/content_page_macros.twig' as contentPageMacros %}
+{% import '@ncids_trans/content/pdq/pdq_macros.twig' as pdqMacros %}
 <!-- ********************************* BEGIN Page Content ********************************** -->
 
-<article>
-  <div class="resize-content">
-    <h1>{{- node.label -}}</h1>
-    <div id="cgvBody" class="pdqdruginfosummary">
-      {{ content.body }}
-    </div>
-  </div>
+<article class="cgdp-pdq-dis">
+  <h1 class="nci-heading-h1">{{- node.label -}}</h1>
 
-  <footer class="article-footer">
-    {{- contentPageMacros.displayDates(node, content) -}}
+  {# Setup Macro Parameters #}
+  {% set audio_id = node.field_pdq_audio_id.value ?? null %}
+  {% set pronunciation_key = node.field_pdq_pronunciation_key.value ?? null %}
+  {# End Setup Macro Parameters #}
+
+  {# Render Macro #}
+  {{ pdqMacros.pronunciation(audio_id, pronunciation_key) }}
+  {{ content.field_intro_text }}
+
+  {# Render FDA Approval Field #}
+  {% if node.field_drug_info_type.value == 'single' %}
+    {{ content.field_us_brand_name }}
+    {% if node.field_fda_drug_label_url.uri %}
+      <div class="usa-prose cgdp-field-drug-info-type cgdp-field-fda-information-url">
+        <a class="usa-link" href="{{ node.field_fda_drug_label_url.0.getUrl().toString() }}">FDA label information for this drug is available at DailyMed.</a>
+      </div>
+    {% endif %}
+  {% elseif node.field_drug_info_type.value == 'combo' %}
+    {{ content.field_drugs_in_combination }}
+    <div class="usa-prose cgdp-field-drug-info-type">
+      <p>Each of the drugs in this combination is approved by the <a class="cgdp-definition-link" href="/publications/dictionaries/cancer-terms/def/454785" data-gloss-id="454785" data-gloss-dictionary="Cancer.gov" data-gloss-audience="Patient" data-gloss-lang="en">Food and Drug Administration (FDA)</a> to treat cancer or conditions related to cancer.</p>
+    </div>
+  {% endif %}
+  {{ content.field_article_body }}
+
+  <footer class="cgdp-article-footer">
+    {{ content.field_related_resources }}
+    {{ drupal_region('pdq_drug_disclaimer') }}
+    {{- contentPageMacros.ncidsDisplayDates(node, content) -}}
     {% if node.field_public_use.value == '1' %}
-      {{ drupal_region('public_use') }}
+      <div class="cgdp-article-footer__separator">
+        {{ drupal_region('public_use') }}
+      </div>
     {% endif %}
   </footer>
 </article>

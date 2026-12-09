@@ -299,24 +299,23 @@ class AppPathManagerGetPathTest extends AppPathManagerTestBase {
         ]
       ));
 
+    // Each load() call must receive these conditions, in this order.
+    $expected_conditions = [
+      [
+        'owner_alias' => '/short',
+        'langcode' => $language->getId(),
+      ],
+      [
+        'owner_alias' => '/short/then/long',
+        'langcode' => $language->getId(),
+      ],
+    ];
+
     $this->appPathStorage->expects($this->exactly(2))
       ->method('load')
-      ->withConsecutive(
-        [
-          [
-            'owner_alias' => '/short',
-            'langcode' => $language->getId(),
-          ],
-        ],
-        [
-          [
-            'owner_alias' => '/short/then/long',
-            'langcode' => $language->getId(),
-          ],
-        ]
-      )
       ->willReturnCallback(
-        function ($conditions) use ($expected1, $expected2) {
+        function ($conditions) use (&$expected_conditions, $expected1, $expected2) {
+          $this->assertEquals(array_shift($expected_conditions), $conditions);
           switch ($conditions['owner_alias']) {
             case '/short':
               return $expected1;

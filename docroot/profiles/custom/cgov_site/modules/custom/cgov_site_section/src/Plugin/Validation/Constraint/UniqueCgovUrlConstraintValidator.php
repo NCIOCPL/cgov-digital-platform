@@ -21,13 +21,6 @@ use Symfony\Component\Validator\ConstraintValidator;
 class UniqueCgovUrlConstraintValidator extends ConstraintValidator implements ContainerInjectionInterface {
 
   /**
-   * Validator 2.5 and upwards compatible execution context.
-   *
-   * @var \Symfony\Component\Validator\Context\ExecutionContextInterface
-   */
-  protected $context;
-
-  /**
    * Entity Type Manager.
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
