@@ -17,7 +17,7 @@ use Drupal\Core\TypedData\MapDataDefinition;
  *   id = "app_module_reference",
  *   label = @Translation("Application module reference"),
  *   description = @Translation("A field reference to an application module."),
- *   category = @Translation("Reference"),
+ *   category = "reference",
  *   default_widget = "app_module_reference_select",
  *   default_formatter = "app_module_reference_formatter",
  *   list_class = "\Drupal\Core\Field\EntityReferenceFieldItemList",

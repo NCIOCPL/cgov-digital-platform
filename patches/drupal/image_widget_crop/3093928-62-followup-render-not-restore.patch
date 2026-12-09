@@ -1,0 +1,13 @@
+diff --git a/js/ImageWidgetCropType.js b/js/ImageWidgetCropType.js
+index 847576e..5444dab 100644
+--- a/js/ImageWidgetCropType.js
++++ b/js/ImageWidgetCropType.js
+@@ -639,7 +639,7 @@
+     var cropBoxData = this.cropper.getCropBoxData();
+ 
+     // Re-render cropper.
+-    this.cropper.restore();
++    this.cropper.render();
+ 
+     // Get new data for cropper and calculate resize ratio.
+     var canvasDataNew = this.cropper.getCanvasData();

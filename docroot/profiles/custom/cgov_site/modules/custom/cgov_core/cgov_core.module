@@ -1145,3 +1145,16 @@ function cgov_core_module_implements_alter(&$implementations, $hook) {
     $implementations['cgov_core'] = $group;
   }
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for entity_view_mode.
+ *
+ * Entity Embed builds one display plugin per view mode and keeps the list in
+ * memory. Drupal 11 installs modules in groups with a single container
+ * rebuild, so a view mode created during a site install is missing from that
+ * list when an embed button in a later module checks its display plugins.
+ * Clearing the cached definitions makes the new view mode available.
+ */
+function cgov_core_entity_view_mode_insert(EntityInterface $entity) {
+  \Drupal::service('plugin.manager.entity_embed.display')->clearCachedDefinitions();
+}

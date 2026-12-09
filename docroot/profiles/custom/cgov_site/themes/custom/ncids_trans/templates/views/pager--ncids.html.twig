@@ -62,7 +62,7 @@
       {% for key, item in items.pages %}
         {% if current == key %}
           <li class="usa-pagination__item usa-pagination__page-no">
-            <a href="{{ item.href }}" aria-label="{{ 'Page @number'|t({'@number': item.text}) }}" aria-current="page" {{ item.attributes.addClass('usa-pagination__button', 'usa-current')|without('href', 'aria-label', 'aria-current')}}>
+            <a href="{{ item.href }}" aria-label="{{ 'Page @number'|t({'@number': key}) }}" aria-current="page" {{ item.attributes.addClass('usa-pagination__button', 'usa-current')|without('href', 'aria-label', 'aria-current')}}>
               <span class="visually-hidden">
                 {{ 'Page'|t }}
               </span>
@@ -71,7 +71,7 @@
           </li>
         {% else %}
           <li class="usa-pagination__item">
-            <a href="{{ item.href }}" aria-label="{{ 'Page @number'|t({'@number': item.text}) }}" {{ item.attributes.addClass('usa-pagination__button')|without('href', 'aria-label')}}>
+            <a href="{{ item.href }}" aria-label="{{ 'Page @number'|t({'@number': key}) }}" {{ item.attributes.addClass('usa-pagination__button')|without('href', 'aria-label')}}>
             <span class="visually-hidden">
               {{ 'Page'|t }}
             </span>
