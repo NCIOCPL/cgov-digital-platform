@@ -5,11 +5,14 @@ namespace Drupal\Tests\json_data_field\Functional;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\file\Entity\File;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\Tests\field_ui\Traits\FieldUiTestTrait;
 
 /**
  * Base class for json data field field tests.
  */
 abstract class JsonDataFieldBrowserTestBase extends BrowserTestBase {
+
+  use FieldUiTestTrait;
 
   /**
    * The content type name.
@@ -136,31 +139,8 @@ abstract class JsonDataFieldBrowserTestBase extends BrowserTestBase {
    *   Name of the field, like field_something
    */
   protected function createField($type = 'json_data', $widget_type = 'yaml_textarea', $fieldFormatter = 'json_data_formatter') {
-    $assert = $this->assertSession();
-
-    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/fields');
-
-    // Go to the 'Add field' page.
-    $this->clickLink('Create a new field');
-
     // Make a name for this field.
     $field_name = strtolower($this->randomMachineName(10));
-
-    // Step 1. Choose the field type.
-    $edit = [
-      'new_storage_type' => $type,
-      'field_name' => $field_name,
-      'label' => $field_name,
-    ];
-    $this->submitForm([
-      'new_storage_type' => $type,
-    ], 'Continue');
-
-    // Step 2. Label the field.
-    $this->submitForm([
-      'field_name' => $field_name,
-      'label' => $field_name,
-    ], 'Continue');
 
     // Get JsonSchema file.
     $schema_file = \Drupal::service('extension.list.module')->getPath('json_data_field') . '/tests/schema.json';
@@ -181,18 +161,20 @@ abstract class JsonDataFieldBrowserTestBase extends BrowserTestBase {
     file_put_contents($file->getFileUri(), $schema_data);
     $file->save();
 
+    // Add the field through the Field UI. Core's helper follows the current
+    // "Add field" screens, so this does not break when core redesigns them.
     /* NOTE: We need a cardinality because it is an input field. */
-
-    $edit = [
-      'field_storage[subform][cardinality]' => 'number',
-      'field_storage[subform][cardinality_number]' => 1,
-      'field_storage[subform][settings][json_schema_file][json_schema_file_uri]' => $file->getFileUri(),
-    ];
-
-    // Step 3. Save the field settings.
-    $this->submitForm($edit, 'Save settings');
-
-    $assert->pageTextContains((string) new FormattableMarkup('Saved @name configuration.', ['@name' => $field_name]));
+    $this->fieldUIAddNewField(
+      'admin/structure/types/manage/' . $this->contentTypeName,
+      $field_name,
+      $field_name,
+      $type,
+      [
+        'field_storage[subform][cardinality]' => 'number',
+        'field_storage[subform][cardinality_number]' => 1,
+        'field_storage[subform][settings][json_schema_file][json_schema_file_uri]' => $file->getFileUri(),
+      ],
+    );
 
     // Set the widget type for the newly created field.
     $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/form-display');
@@ -202,7 +184,7 @@ abstract class JsonDataFieldBrowserTestBase extends BrowserTestBase {
     $this->submitForm($edit, 'Save');
 
     // Set the field formatter for the newly created field.
-    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/display');
+    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/display/default');
     $edit1 = [
       'fields[field_' . $field_name . '][type]' => $fieldFormatter,
     ];

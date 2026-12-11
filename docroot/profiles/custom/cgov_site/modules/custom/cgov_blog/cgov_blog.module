@@ -98,7 +98,9 @@ function cgov_blog_form_alter(&$form, FormStateInterface $form_state, $form_id) 
     }
     else {
       // Editing a published node. Restrict to series topics.
-      $series_id = $form['field_blog_series']['widget']['#default_value'];
+      $default_value = $form['field_blog_series']['widget']['#default_value'] ?? NULL;
+      // The select widget stores its single selected series ID in an array.
+      $series_id = is_array($default_value) ? ($default_value[0] ?? NULL) : $default_value;
       $blog_manager = \Drupal::service('cgov_blog.blog_manager');
       $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
       $terms = $blog_manager->getTopicsBySeriesId($series_id, $langcode);

@@ -45,9 +45,9 @@ jobs:
 
     runs-on: ubuntu-22.04
     services:
-      ## Starting with Ubuntu 20.04, the runners come with mysql 8, so we need a separate service
+      ## Drupal 11 requires MySQL 8.0+. Pinned as a service so CI matches DDEV (.ddev/config.yaml).
       mysql:
-        image: mysql:5.7
+        image: mysql:8.0
         ports:
           - 3306:3306
         env:
@@ -110,7 +110,9 @@ jobs:
           ## The mynci service creates the drupal DB, we need to make the
           ## simpletest DB for the phpunit tests by hand here.
           mysql -u root -proot --protocol=TCP -e "CREATE DATABASE IF NOT EXISTS simpletest"
-          mysql -u root -proot --protocol=TCP -e "GRANT ALL ON simpletest.* to 'simpletest'@'%' IDENTIFIED BY 'simpletest'"
+          ## MySQL 8 no longer creates users from GRANT ... IDENTIFIED BY.
+          mysql -u root -proot --protocol=TCP -e "CREATE USER IF NOT EXISTS 'simpletest'@'%' IDENTIFIED BY 'simpletest'"
+          mysql -u root -proot --protocol=TCP -e "GRANT ALL ON simpletest.* TO 'simpletest'@'%'"
           ## We don't set git info for right now as we are in the NCIOCPL origin right now.
 
       - name: Install Drupal (current production)
@@ -125,7 +127,10 @@ jobs:
       - name: Install new code and run update.
         run: |
           composer cgov-clean && composer install
-          drush cr
+          ## Same as the MEO deploy hook (scripts/meo-hook-scripts/site-post-code-deploy.sh).
+          ## Don't use drush cr here: it rebuilds routes before updb has updated the
+          ## router table (D11 system_update_11201 adds router.alias), which fails.
+          drush cgov:destroy-caches
           blt drupal:update --define drush.alias='${drush.aliases.ci}' --environment=ci --no-interaction --ansi --verbose
 
 

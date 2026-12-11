@@ -5,11 +5,14 @@ namespace Drupal\Tests\app_module\Functional;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\Tests\field_ui\Traits\FieldUiTestTrait;
 
 /**
  * Base class for App Module Reference field tests.
  */
 abstract class AppModuleFieldBrowserTestBase extends BrowserTestBase {
+
+  use FieldUiTestTrait;
 
   /**
    * The content type name.
@@ -152,36 +155,19 @@ abstract class AppModuleFieldBrowserTestBase extends BrowserTestBase {
    *   Name of the field, like field_something
    */
   protected function createField($type = 'app_module_reference', $widget_type = 'app_module_reference_select', $fieldFormatter = 'app_module_reference_formatter') {
-    $assert = $this->assertSession();
-
-    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/fields');
-
-    // Go to the 'Add field' page.
-    $this->clickLink('Create a new field');
-
     // Make a name for this field.
     $field_name = strtolower($this->randomMachineName(10));
 
-    // Step 1. Pick the field type.
-    $this->submitForm([
-      'new_storage_type' => $type,
-    ], 'Continue');
-
-    // Step 2. Label the field.
-    $this->submitForm([
-      'field_name' => $field_name,
-      'label' => $field_name,
-    ], 'Continue');
-    $assert->pageTextContains((string) new FormattableMarkup('@name settings for @ct', [
-      '@name' => $field_name,
-      '@ct' => $this->contentTypeName,
-    ]));
-
-    // Step 3. Save the field settings.
-    $this->submitForm([
-      'settings[handler]' => 'default:app_module',
-    ], 'Save settings');
-    $assert->pageTextContains((string) new FormattableMarkup('Saved @name configuration.', ['@name' => $field_name]));
+    // Add the field through the Field UI. Core's helper follows the current
+    // "Add field" screens, so this does not break when core redesigns them.
+    $this->fieldUIAddNewField(
+      'admin/structure/types/manage/' . $this->contentTypeName,
+      $field_name,
+      $field_name,
+      $type,
+      [],
+      ['settings[handler]' => 'default:app_module'],
+    );
 
     // Set the widget type for the newly created field.
     $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/form-display');
@@ -191,7 +177,7 @@ abstract class AppModuleFieldBrowserTestBase extends BrowserTestBase {
     $this->submitForm($edit, 'Save');
 
     // Set the field formatter for the newly created field.
-    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/display');
+    $this->drupalGet('admin/structure/types/manage/' . $this->contentTypeName . '/display/default');
     $edit1 = [
       'fields[field_' . $field_name . '][type]' => $fieldFormatter,
     ];

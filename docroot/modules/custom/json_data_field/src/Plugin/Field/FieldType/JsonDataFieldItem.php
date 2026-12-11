@@ -15,7 +15,7 @@ use Drupal\Core\TypedData\DataDefinition;
  *   id = "json_data",
  *   label = @Translation("JSON (stored as text in database)"),
  *   description = @Translation("Allows JSON data to be stored in the database. In the database the content is stored in a text column."),
- *   category = @Translation("Data"),
+ *   category = "general",
  *   default_widget = "yaml_textarea",
  *   default_formatter = "json_data_formatter",
  *   constraints = {"valid_json_schema" = {}, "valid_json_data_length" = {}}

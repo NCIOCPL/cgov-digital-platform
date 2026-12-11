@@ -1,10 +1,10 @@
 # AGENTS.md
 
-This repository contains a Drupal 10.6 multi-site codebase for the NCI Digital Platform (AKA Cgov Digital Platform). The codebase is hosted in the Acquia Multi-experience Operations (MEO) service. Local development is done through ddev.
+This repository contains a Drupal 11.4 multi-site codebase for the NCI Digital Platform (AKA Cgov Digital Platform). The codebase is hosted in the Acquia Multi-experience Operations (MEO) service. Local development is done through ddev.
 
 # Project Structure
 
-This project follows a normal Drupal 10+ site that was created using `drupal/core-composer-scaffold`.
+This project follows a normal Drupal 11+ site that was created using `drupal/core-composer-scaffold`.
 
 Some highlights:
 * `/docroot/profiles/custom/cgov_site` - The installation profile for the Drupal codebase. All sites hosted within MEO use this installation profile.

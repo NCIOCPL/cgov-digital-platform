@@ -4,6 +4,7 @@ namespace Drupal\Tests\cgov_js_app_module\Functional;
 
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\Tests\field_ui\Traits\FieldUiTestTrait;
 
 /**
  * Test the JS Only App Module plugin base.
@@ -12,6 +13,8 @@ use Drupal\Tests\BrowserTestBase;
  * @group cgov-digital-platform
  */
 class JSOnlyAppModulePluginBuildTest extends BrowserTestBase {
+
+  use FieldUiTestTrait;
 
   /**
    * Modules to enable.
@@ -417,31 +420,16 @@ class JSOnlyAppModulePluginBuildTest extends BrowserTestBase {
     $widget_type = 'app_module_reference_select',
     $fieldFormatter = 'app_module_reference_formatter',
   ) {
-    $assert = $this->assertSession();
-
-    $this->drupalGet('admin/structure/types/manage/' . $content_type . '/fields');
-
-    // Go to the 'Add field' page.
-    $this->clickLink('Create a new field');
-
-    // Step 1. Select the Field Type.
-    $this->submitForm([
-      'new_storage_type' => $type,
-    ], 'Continue');
-
-    // Step 2. Configure the field.
-    $this->submitForm([
-      'field_name' => $field_name,
-      'label' => $field_name,
-    ], 'Continue');
-
-    /* NOTE: We should not need a cardinality because it is not an input field. */
-
-    // Step 3. Save the field settings.
-    $this->submitForm([
-      'settings[handler]' => 'default:app_module',
-    ], 'Save settings');
-    $assert->pageTextContains((string) new FormattableMarkup('Saved @name configuration.', ['@name' => $field_name]));
+    // Add the field through the Field UI. Core's helper follows the current
+    // "Add field" screens, so this does not break when core redesigns them.
+    $this->fieldUIAddNewField(
+      'admin/structure/types/manage/' . $content_type,
+      $field_name,
+      $field_name,
+      $type,
+      [],
+      ['settings[handler]' => 'default:app_module'],
+    );
 
     // Set the widget type for the newly created field.
     $this->drupalGet('admin/structure/types/manage/' . $content_type . '/form-display');
@@ -451,7 +439,7 @@ class JSOnlyAppModulePluginBuildTest extends BrowserTestBase {
     $this->submitForm($edit, 'Save');
 
     // Set the field formatter for the newly created field.
-    $this->drupalGet('admin/structure/types/manage/' . $content_type . '/display');
+    $this->drupalGet('admin/structure/types/manage/' . $content_type . '/display/default');
     $edit1 = [
       'fields[field_' . $field_name . '][type]' => $fieldFormatter,
     ];

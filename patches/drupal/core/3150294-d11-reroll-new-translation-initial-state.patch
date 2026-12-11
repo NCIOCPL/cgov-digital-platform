@@ -1,31 +1,37 @@
-diff --git a/core/modules/content_moderation/content_moderation.module b/core/modules/content_moderation/content_moderation.module
-index 5366264907..568b9088c9 100644
---- a/core/modules/content_moderation/content_moderation.module
-+++ b/core/modules/content_moderation/content_moderation.module
-@@ -382,3 +382,23 @@ function content_moderation_views_post_execute(ViewExecutable $view) {
-     }
+diff --git a/core/modules/content_moderation/src/Hook/ContentModerationHooks.php b/core/modules/content_moderation/src/Hook/ContentModerationHooks.php
+index 1111111111..2222222222 100644
+--- a/core/modules/content_moderation/src/Hook/ContentModerationHooks.php
++++ b/core/modules/content_moderation/src/Hook/ContentModerationHooks.php
+@@ -167,6 +167,29 @@ class ContentModerationHooks {
+     \Drupal::service('class_resolver')->getInstanceFromDefinition(EntityOperations::class)->entityTranslationDelete($translation);
    }
- }
-+
-+/**
-+ * Implements hook_entity_translation_create().
-+ */
-+function content_moderation_entity_translation_create(EntityInterface $translation) {
-+  // We know that EntityStorageBase just copies all fields on a translations,
-+  // including moderation_state. This is not correct for a new translation,
-+  // which should start at the default state for the workflow.
-+  $serviceName = 'content_moderation.moderation_information';
-+  $moderationInformation = \Drupal::service($serviceName);
-+  if ($moderationInformation->isModeratedEntity($translation)) {
-+    $workflow = $moderationInformation->getWorkflowForEntity($translation);
-+    $workflow_configuration = $workflow->getTypePlugin()->getConfiguration();
-+    $state = 'draft';
-+    if (!empty($workflow_configuration['default_moderation_state'])) {
-+      $state = $workflow_configuration['default_moderation_state'];
+
++  /**
++   * Implements hook_entity_translation_create().
++   *
++   * EntityStorageBase copies all fields onto a new translation, including
++   * moderation_state. That's not correct for a new translation, which should
++   * start at the default state for the workflow instead of inheriting the
++   * source translation's current state.
++   */
++  #[Hook('entity_translation_create')]
++  public function entityTranslationCreate(EntityInterface $translation): void {
++    /** @var \Drupal\content_moderation\ModerationInformationInterface $moderation_info */
++    $moderation_info = \Drupal::service('content_moderation.moderation_information');
++    if ($moderation_info->isModeratedEntity($translation)) {
++      $workflow = $moderation_info->getWorkflowForEntity($translation);
++      $workflow_configuration = $workflow->getTypePlugin()->getConfiguration();
++      $state = 'draft';
++      if (!empty($workflow_configuration['default_moderation_state'])) {
++        $state = $workflow_configuration['default_moderation_state'];
++      }
++      $translation->moderation_state = $state;
 +    }
-+    $translation->moderation_state = $state;
 +  }
-+}
++
+   /**
+    * Implements hook_entity_prepare_form().
+    */
 diff --git a/core/modules/content_moderation/src/ModerationInformation.php b/core/modules/content_moderation/src/ModerationInformation.php
 index 78d0dc6014..91d8323d2b 100644
 --- a/core/modules/content_moderation/src/ModerationInformation.php
@@ -40,10 +46,9 @@ index 78d0dc6014..91d8323d2b 100644
        $storage = $this->entityTypeManager->getStorage($entity->getEntityTypeId());
        /** @var \Drupal\Core\Entity\ContentEntityInterface $original_entity */
 diff --git a/core/modules/content_moderation/src/Plugin/Field/FieldWidget/ModerationStateWidget.php b/core/modules/content_moderation/src/Plugin/Field/FieldWidget/ModerationStateWidget.php
-index e641dbb8d5..d2b5bb8438 100644
 --- a/core/modules/content_moderation/src/Plugin/Field/FieldWidget/ModerationStateWidget.php
 +++ b/core/modules/content_moderation/src/Plugin/Field/FieldWidget/ModerationStateWidget.php
-@@ -124,7 +124,7 @@ public function formElement(FieldItemListInterface $items, $delta, array $elemen
+@@ -117,7 +117,7 @@
      // If the entity already exists, grab the most recent revision and load it.
      // The moderation state of the saved revision will be used to display the
      // current state as well determine the appropriate transitions.
@@ -52,4 +57,3 @@ index e641dbb8d5..d2b5bb8438 100644
        /** @var \Drupal\Core\Entity\RevisionableStorageInterface $storage */
        $storage = $this->entityTypeManager->getStorage($entity->getEntityTypeId());
        /** @var \Drupal\Core\Entity\ContentEntityInterface $original_entity */
-
