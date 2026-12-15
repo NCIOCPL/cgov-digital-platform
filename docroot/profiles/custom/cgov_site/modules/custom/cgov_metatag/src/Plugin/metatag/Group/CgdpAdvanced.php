@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\cgov_core\Plugin\metatag\Group;
+namespace Drupal\cgov_metatag\Plugin\metatag\Group;
 
 use Drupal\metatag\Plugin\metatag\Group\GroupBase;
 

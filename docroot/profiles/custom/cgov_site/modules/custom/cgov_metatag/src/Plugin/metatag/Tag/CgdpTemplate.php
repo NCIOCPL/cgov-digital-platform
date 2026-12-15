@@ -1,11 +1,11 @@
 <?php
 
-namespace Drupal\cgov_core\Plugin\metatag\Tag;
+namespace Drupal\cgov_metatag\Plugin\metatag\Tag;
 
 use Drupal\metatag\Plugin\metatag\Tag\MetaNameBase;
 
 /**
- * Cgdp template.
+ * Cgdp Template.
  *
  * @MetatagTag(
  *   id = "cgdp_template",

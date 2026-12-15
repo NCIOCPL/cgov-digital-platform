@@ -1,11 +1,11 @@
 <?php
 
-namespace Drupal\cgov_core\Plugin\metatag\Tag;
+namespace Drupal\cgov_metatag\Plugin\metatag\Tag;
 
 use Drupal\metatag\Plugin\metatag\Tag\MetaNameBase;
 
 /**
- * Cgdp eventSeries.
+ * Cgdp Event Series.
  *
  * @MetatagTag(
  *   id = "cgdp_event_series",
