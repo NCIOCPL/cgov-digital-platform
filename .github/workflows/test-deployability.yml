@@ -43,7 +43,7 @@ jobs:
     needs: check_for_past_run
     if: needs.check_for_past_run.outputs.changed == 'true'
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     services:
       ## Drupal 11 requires MySQL 8.0+. Pinned as a service so CI matches DDEV (.ddev/config.yaml).
       mysql:
@@ -69,7 +69,7 @@ jobs:
       ## content and then Drupal update hooks prevent the removal of configs
       ## because they are in use.
       - name: Checkout target or main branch from Github
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
             ref: ${{ github.event_name == 'pull_request' && github.base_ref || 'master' }}
 
@@ -88,7 +88,7 @@ jobs:
         run: |
           echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -122,7 +122,7 @@ jobs:
           blt cgov:reinstall --define drush.alias='${drush.aliases.ci}' --environment=ci --no-interaction --ansi --verbose
 
       - name: Switch to the branch from the pull request.
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install new code and run update.
         run: |
@@ -141,14 +141,14 @@ jobs:
   check_for_past_run:
 
     name: Check for past successful run
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     outputs:
       changed: ${{ steps.record_change.outputs.changed }}
       key: ${{ steps.install_files_hash.outputs.key }}
     steps:
       ## Checks out the branch being tested.
       - name: Checkout branch from Github
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Generate install files hash
         id: install_files_hash
@@ -156,7 +156,7 @@ jobs:
           echo "key=${{ runner.os }}-install-hash-$(find . -type f \( -path "*/modules/custom/*/*.install" -o -path "*/config/install/*.yml" -o -path ./.github/workflows/test-deployability.yml -o -path "blt/*" \) -exec md5sum {} + | sort | awk '{print $NF}' | tr -d '\n' | md5sum)" >> "$GITHUB_OUTPUT"
 
       - name: Locate Cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: retrieve_files_hash
         with:
           path: dummy.txt
@@ -173,14 +173,14 @@ jobs:
   save_successful_run:
     name: Save install files hash
     needs: [check_for_past_run, test_update]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Dummy file
         run: |
           touch dummy.txt
 
       - name: Save install files cache
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: dummy.txt
           key: ${{ needs.check_for_past_run.outputs.key }}
