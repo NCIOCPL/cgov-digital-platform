@@ -306,7 +306,7 @@ function cgov_core_media_view_alter(array &$build, EntityInterface $entity, Enti
         // it doesn't exist. (For whatever reason, evaluation doesn't seem to be
         // short-circuted when the other conditions are false.)
         if ($properties['#field_type'] == 'image' && isset($properties[0]["#image_style"]) && $properties[0]["#image_style"] == 'cgov_article') {
-          $build[$key][0]['#item_attributes']['longdesc'] =
+          $build[$key][0]['#attributes']['longdesc'] =
             Url::fromRoute('cgov_core.long_description', $args)->toString();
         }
       }
@@ -736,7 +736,7 @@ function cgov_core_page_attachments(array &$attachments) {
     $lib = $node->field_additional_library->value;
     $front_end_theme = \Drupal::service('theme_handler')->getDefault();
     $theme_libs = \Drupal::service('library.discovery')->getLibrariesByExtension($front_end_theme);
-    if ($lib !== 'None' && array_key_exists($lib, $theme_libs)) {
+    if ($lib !== 'none' && array_key_exists($lib, $theme_libs)) {
       $attachments['#attached']['library'][] = $front_end_theme . '/' . $lib;
     }
   }
@@ -780,7 +780,7 @@ function cgov_core_addl_lib_allowed_values_function(EntityInterface $entity) {
  */
 function cgov_core_addl_lib_default_value_function(EntityInterface $entity, FieldDefinitionInterface $definition) {
   return [
-    ['value' => 'None'],
+    ['value' => 'none'],
   ];
 }
 
