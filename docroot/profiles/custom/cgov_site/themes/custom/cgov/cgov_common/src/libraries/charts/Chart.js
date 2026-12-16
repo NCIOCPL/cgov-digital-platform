@@ -34,7 +34,7 @@
  */
 
 // Pinned Highcharts asset URLs loaded on demand by chart instances.
-const highchartsVersion = '11.4.0';
+const highchartsVersion = '11.4.9';
 const highchartsBaseURL = 'https://code.highcharts.com/' + highchartsVersion;
 const highchartsMapsBaseURL =
   'https://code.highcharts.com/maps/' + highchartsVersion;
