@@ -1,18 +1,18 @@
 diff --git a/core/modules/block_content/src/BlockContentTranslationHandler.php b/core/modules/block_content/src/BlockContentTranslationHandler.php
-index 31e7a517f2..470c85f7f3 100644
+index 31e7a517..470c85f7 100644
 --- a/core/modules/block_content/src/BlockContentTranslationHandler.php
 +++ b/core/modules/block_content/src/BlockContentTranslationHandler.php
-@@ -5,12 +5,28 @@
+@@ -5,12 +5,28 @@ namespace Drupal\block_content;
  use Drupal\block_content\Entity\BlockContentType;
  use Drupal\Core\Entity\EntityInterface;
  use Drupal\content_translation\ContentTranslationHandler;
 +use Drupal\Core\Form\FormStateInterface;
-
+ 
  /**
   * Defines the translation handler for content blocks.
   */
  class BlockContentTranslationHandler extends ContentTranslationHandler {
-
+ 
 +  /**
 +   * {@inheritdoc}
 +   */
@@ -32,13 +32,13 @@ index 31e7a517f2..470c85f7f3 100644
     * {@inheritdoc}
     */
 diff --git a/core/modules/block_content/tests/src/Functional/BlockContentTranslationUITest.php b/core/modules/block_content/tests/src/Functional/BlockContentTranslationUITest.php
-index 8685166823..b8410b2a17 100644
+index 86dfd697..b6c6064c 100644
 --- a/core/modules/block_content/tests/src/Functional/BlockContentTranslationUITest.php
 +++ b/core/modules/block_content/tests/src/Functional/BlockContentTranslationUITest.php
-@@ -106,6 +106,21 @@ protected function getEditValues($values, $langcode, $new = FALSE) {
+@@ -108,6 +108,21 @@ class BlockContentTranslationUITest extends ContentTranslationUITestBase {
      return $edit;
    }
-
+ 
 +  /**
 +   * {@inheritdoc}
 +   */
@@ -58,20 +58,20 @@ index 8685166823..b8410b2a17 100644
     * {@inheritdoc}
     */
 diff --git a/core/modules/comment/src/CommentTranslationHandler.php b/core/modules/comment/src/CommentTranslationHandler.php
-index a0abe4b710..5adf1057b9 100644
+index 433d0571..97ce54c6 100644
 --- a/core/modules/comment/src/CommentTranslationHandler.php
 +++ b/core/modules/comment/src/CommentTranslationHandler.php
-@@ -4,28 +4,12 @@
-
+@@ -4,28 +4,12 @@ namespace Drupal\comment;
+ 
  use Drupal\Core\Entity\EntityInterface;
  use Drupal\content_translation\ContentTranslationHandler;
 -use Drupal\Core\Form\FormStateInterface;
-
+ 
  /**
   * Defines the translation handler for comments.
   */
  class CommentTranslationHandler extends ContentTranslationHandler {
-
+ 
 -  /**
 -   * {@inheritdoc}
 -   */
@@ -90,10 +90,10 @@ index a0abe4b710..5adf1057b9 100644
    /**
     * {@inheritdoc}
     */
-@@ -33,17 +17,4 @@ protected function entityFormTitle(EntityInterface $entity) {
-     return t('Edit comment @subject', ['@subject' => $entity->label()]);
+@@ -33,17 +17,4 @@ class CommentTranslationHandler extends ContentTranslationHandler {
+     return $this->t('Edit comment @subject', ['@subject' => $entity->label()]);
    }
-
+ 
 -  /**
 -   * {@inheritdoc}
 -   */
@@ -109,37 +109,37 @@ index a0abe4b710..5adf1057b9 100644
 -
  }
 diff --git a/core/modules/content_translation/src/ContentTranslationHandler.php b/core/modules/content_translation/src/ContentTranslationHandler.php
-index a4894b99f1..e9543fa4a8 100644
+index 97bf4ac5..21f2e1dd 100644
 --- a/core/modules/content_translation/src/ContentTranslationHandler.php
 +++ b/core/modules/content_translation/src/ContentTranslationHandler.php
-@@ -507,6 +507,8 @@ public function entityFormAlter(array &$form, FormStateInterface $form_state, En
+@@ -447,6 +447,8 @@ class ContentTranslationHandler implements ContentTranslationHandlerInterface, E
          '#default_value' => $status,
          '#description' => $description,
          '#disabled' => !$enabled,
 +        // Show status field if it is not natively provided by the entity type.
 +        '#access' => !$this->hasPublishedStatus(),
        ];
-
+ 
        $translate = !$new_translation && $metadata->isOutdated();
-@@ -553,6 +555,7 @@ public function entityFormAlter(array &$form, FormStateInterface $form_state, En
+@@ -493,6 +495,7 @@ class ContentTranslationHandler implements ContentTranslationHandlerInterface, E
          '#validate_reference' => FALSE,
-         '#maxlength' => 60,
-         '#description' => t('Leave blank for %anonymous.', ['%anonymous' => \Drupal::config('user.settings')->get('anonymous')]),
+         '#maxlength' => 1024,
+         '#description' => $this->t('Leave blank for %anonymous.', ['%anonymous' => \Drupal::config('user.settings')->get('anonymous')]),
 +        '#access' => !$this->hasAuthor(),
        ];
-
+ 
        $date = $new_translation ? $this->time->getRequestTime() : $metadata->getCreatedTime();
-@@ -562,6 +565,7 @@ public function entityFormAlter(array &$form, FormStateInterface $form_state, En
+@@ -502,6 +505,7 @@ class ContentTranslationHandler implements ContentTranslationHandlerInterface, E
          '#maxlength' => 25,
-         '#description' => t('Leave blank to use the time of form submission.'),
+         '#description' => $this->t('Leave blank to use the time of form submission.'),
          '#default_value' => $new_translation || !$date ? '' : $this->dateFormatter->format($date, 'custom', 'Y-m-d H:i:s O'),
 +        '#access' => !$this->hasCreatedTime(),
        ];
-
+ 
        $form['#process'][] = [$this, 'entityFormSharedElements'];
-@@ -723,10 +727,15 @@ public function entityFormEntityBuild($entity_type, EntityInterface $entity, arr
+@@ -680,10 +684,15 @@ class ContentTranslationHandler implements ContentTranslationHandlerInterface, E
      $values = &$form_state->getValue('content_translation', []);
-
+ 
      $metadata = $this->manager->getTranslationMetadata($entity);
 -    $metadata->setAuthor(!empty($values['uid']) ? User::load($values['uid']) : User::load(0));
 -    $metadata->setPublished(!empty($values['status']));
@@ -158,18 +158,18 @@ index a4894b99f1..e9543fa4a8 100644
      if (!empty($values['retranslate'])) {
        $this->retranslate($entity, $form_langcode);
 diff --git a/core/modules/content_translation/tests/src/Functional/ContentTranslationUITestBase.php b/core/modules/content_translation/tests/src/Functional/ContentTranslationUITestBase.php
-index 75aaec084a..21914cf373 100644
+index c274187e..56163fd1 100644
 --- a/core/modules/content_translation/tests/src/Functional/ContentTranslationUITestBase.php
 +++ b/core/modules/content_translation/tests/src/Functional/ContentTranslationUITestBase.php
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@ use Drupal\user\UserInterface;
  abstract class ContentTranslationUITestBase extends ContentTranslationTestBase {
-
+ 
    use AssertPageCacheContextsAndTagsTrait;
 +  use ContentTranslationMetadataTrait;
-
+ 
    /**
     * The id of the entity being translated.
-@@ -297,8 +298,8 @@ protected function doTestPublishedStatus() {
+@@ -295,8 +296,8 @@ abstract class ContentTranslationUITestBase extends ContentTranslationTestBase {
      foreach ($this->langcodes as $index => $langcode) {
        if ($index > 0) {
          $url = $entity->toUrl('edit-form', ['language' => ConfigurableLanguage::load($langcode)]);
@@ -179,10 +179,10 @@ index 75aaec084a..21914cf373 100644
          $this->submitForm($edit, $this->getFormSubmitAction($entity, $langcode));
          $storage = $this->container->get('entity_type.manager')
            ->getStorage($this->entityTypeId);
-@@ -308,10 +309,13 @@ protected function doTestPublishedStatus() {
+@@ -306,10 +307,13 @@ abstract class ContentTranslationUITestBase extends ContentTranslationTestBase {
        }
      }
-
+ 
 -    // Check that the last published translation cannot be unpublished.
 -    $this->drupalGet($entity->toUrl('edit-form'));
 -    $this->assertSession()->fieldDisabled('content_translation[status]');
@@ -195,11 +195,11 @@ index 75aaec084a..21914cf373 100644
 +      $this->assertSession()->fieldValueEquals('content_translation[status]', TRUE);
 +    }
    }
-
+ 
    /**
-@@ -327,16 +331,14 @@ protected function doTestAuthoringInfo() {
+@@ -324,16 +328,14 @@ abstract class ContentTranslationUITestBase extends ContentTranslationTestBase {
      // Post different authoring information for each translation.
-     foreach ($this->langcodes as $index => $langcode) {
+     foreach ($this->langcodes as $langcode) {
        $user = $this->drupalCreateUser();
 +      $url = $entity->toUrl('edit-form', ['language' => ConfigurableLanguage::load($langcode)]);
 +      $this->drupalGet($url);
@@ -217,9 +217,9 @@ index 75aaec084a..21914cf373 100644
 +      $edit += $this->getMetadataValueAndAssertNoField('created', $values[$langcode]['created']);
        $this->submitForm($edit, $this->getFormSubmitAction($entity, $langcode));
      }
-
-@@ -352,12 +354,9 @@ protected function doTestAuthoringInfo() {
-
+ 
+@@ -348,12 +350,9 @@ abstract class ContentTranslationUITestBase extends ContentTranslationTestBase {
+ 
      // Try to post non valid values and check that they are rejected.
      $langcode = 'en';
 -    $edit = [
@@ -234,11 +234,11 @@ index 75aaec084a..21914cf373 100644
      $this->assertSession()->statusMessageExists('error');
      $metadata = $this->manager->getTranslationMetadata($entity->getTranslation($langcode));
 diff --git a/core/modules/content_translation/tests/src/Functional/ContentTranslationWorkflowsTest.php b/core/modules/content_translation/tests/src/Functional/ContentTranslationWorkflowsTest.php
-index 733fc8d5d6..0ecccf74b5 100644
+index 212c0c1f..238f3701 100644
 --- a/core/modules/content_translation/tests/src/Functional/ContentTranslationWorkflowsTest.php
 +++ b/core/modules/content_translation/tests/src/Functional/ContentTranslationWorkflowsTest.php
-@@ -174,7 +174,7 @@ protected function setupEntity(?UserInterface $user = NULL) {
-     $add_translation_url = Url::fromRoute("entity.$this->entityTypeId.content_translation_add", [$this->entityTypeId => $id, 'source' => $default_langcode, 'target' => $this->langcodes[2]]);
+@@ -188,7 +188,7 @@ class ContentTranslationWorkflowsTest extends ContentTranslationTestBase {
+     );
      $edit = [
        'name[0][value]' => 'translation name',
 -      'content_translation[status]' => FALSE,
@@ -247,13 +247,13 @@ index 733fc8d5d6..0ecccf74b5 100644
      $this->drupalGet($add_translation_url);
      $this->submitForm($edit, 'Save');
 diff --git a/core/modules/node/src/NodeTranslationHandler.php b/core/modules/node/src/NodeTranslationHandler.php
-index 244a0535a2..b339fc7756 100644
+index 91b137a1..27734bef 100644
 --- a/core/modules/node/src/NodeTranslationHandler.php
 +++ b/core/modules/node/src/NodeTranslationHandler.php
 @@ -17,14 +17,6 @@ class NodeTranslationHandler extends ContentTranslationHandler {
    public function entityFormAlter(array &$form, FormStateInterface $form_state, EntityInterface $entity) {
      parent::entityFormAlter($form, $form_state, $entity);
-
+ 
 -    if (isset($form['content_translation'])) {
 -      // We do not need to show these values on node forms: they inherit the
 -      // basic node property values.
@@ -265,10 +265,10 @@ index 244a0535a2..b339fc7756 100644
      $form_object = $form_state->getFormObject();
      $form_langcode = $form_object->getFormLangcode($form_state);
      $translations = $entity->getTranslationLanguages();
-@@ -54,18 +46,4 @@ protected function entityFormTitle(EntityInterface $entity) {
-     return t('<em>Edit @type</em> @title', ['@type' => $type_name, '@title' => $entity->label()]);
+@@ -56,18 +48,4 @@ class NodeTranslationHandler extends ContentTranslationHandler {
+     ]);
    }
-
+ 
 -  /**
 -   * {@inheritdoc}
 -   */
@@ -285,21 +285,13 @@ index 244a0535a2..b339fc7756 100644
 -
  }
 diff --git a/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulChanged.php b/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulChanged.php
-index 1ced7141aa..c12dc44309 100644
+index 8ecbfae5..dc4ff7e6 100644
 --- a/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulChanged.php
 +++ b/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulChanged.php
-@@ -23,6 +23,7 @@
-  *     "route_provider" = {
-  *       "html" = "Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider",
-  *     },
-+ *     "translation" = "Drupal\entity_test\EntityTestTranslationHandler",
-  *     "views_data" = "Drupal\views\EntityViewsData"
-  *   },
-  *   base_table = "entity_test_mul_changed",
-@@ -54,6 +55,12 @@ class EntityTestMulChanged extends EntityTestMul implements EntityChangedInterfa
+@@ -65,6 +65,12 @@ class EntityTestMulChanged extends EntityTestMul implements EntityChangedInterfa
    public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
      $fields = parent::baseFieldDefinitions($entity_type);
-
+ 
 +    // Show the created field in the edit form.
 +    $fields['created']->setDisplayOptions('form', [
 +      'type' => 'datetime_timestamp',
@@ -310,10 +302,10 @@ index 1ced7141aa..c12dc44309 100644
        ->setLabel(t('Changed'))
        ->setDescription(t('The time that the entity was last edited.'))
 diff --git a/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulRevPub.php b/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulRevPub.php
-index 856b8e8f20..52e250b6df 100644
+index 20faeb58..d67b7860 100644
 --- a/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulRevPub.php
 +++ b/core/modules/system/tests/modules/entity_test/src/Entity/EntityTestMulRevPub.php
-@@ -59,7 +59,17 @@ class EntityTestMulRevPub extends EntityTestMulRev implements EntityPublishedInt
+@@ -70,7 +70,17 @@ class EntityTestMulRevPub extends EntityTestMulRev implements EntityPublishedInt
     * {@inheritdoc}
     */
    public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
@@ -330,10 +322,10 @@ index 856b8e8f20..52e250b6df 100644
 +      ->setDisplayConfigurable('form', TRUE);
 +    return $fields;
    }
-
+ 
  }
 diff --git a/core/modules/taxonomy/src/TermTranslationHandler.php b/core/modules/taxonomy/src/TermTranslationHandler.php
-index 8ef804bc00..a803327887 100644
+index 8ef804bc..a8033278 100644
 --- a/core/modules/taxonomy/src/TermTranslationHandler.php
 +++ b/core/modules/taxonomy/src/TermTranslationHandler.php
 @@ -16,9 +16,6 @@ class TermTranslationHandler extends ContentTranslationHandler {
@@ -345,3 +337,4 @@ index 8ef804bc00..a803327887 100644
 -
      $form['actions']['submit']['#submit'][] = [$this, 'entityFormSave'];
    }
+ 

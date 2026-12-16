@@ -1,0 +1,257 @@
+diff --git a/README.md b/README.md
+index 1d2f2ad..33aa485 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,7 @@ sites.
+ 
+ ## Requirements
+ * Drupal Module [Crop API].
+-* Library [Cropper].
++* Library [Cropper.js].
+ 
+ ## Roadmap
+ You can follow the evolution of this module [here]
+@@ -29,12 +29,10 @@ You can follow the evolution of this module [here]
+ * Release 1.x
+ 1. Not compatible with 'Boostrap theme', please switch on 2.x branch to have
+    full support with all themes.
+-2. Support multiple crop variants per URI and crop type, more information
+-   [here](https://www.drupal.org/node/2617818).
++2. [Support multiple crop variants per URI and crop type](https://www.drupal.org/node/2617818).
+ 
+ * Release 2.x
+-1. Support multiple crop variants per URI and crop type, more information
+-   [here](https://www.drupal.org/node/2617818).
++1. [Support multiple crop variants per URI and crop type](https://www.drupal.org/node/2617818).
+ 
+ ## Try out the module
+ You can Test ImageWidgetCrop in action directly with the sub-module
+@@ -75,20 +73,20 @@ two versions.
+ 2. Enable the module on the Drupal Modules page (`admin/modules`) or using
+    $ drush en
+ 
+-The module is currently using Cropper as a library to display, the cropping
++The module is currently using Cropper.js as a library to display, the cropping
+ widget.
+ To properly configure it, do the following:
+ 
+ * Local library:
+-1. Download the latest version of [Cropper].
++1. Download [v1.6.2] of [Cropper.js].
+ 2. Copy the dist folder into:
+-- /libraries/cropper/dist
++- /libraries/cropperjs/dist
+ 3. Enable the libraries module.
+ 
+ * External library:
+ 1. Set the external URL for the minified version of the library and CSS
+    file, in Image Crop Widget settings (`/admin/config/media/crop-widget`),
+-   found at https://cdnjs.com/libraries/cropper.
++   found at https://cdnjs.com/libraries/cropperjs/1.6.2.
+ 
+ NOTE: The external library is set by default when you enable the module.
+ 
+@@ -99,11 +97,11 @@ ImageWidgetCrop can be used in different contexts.
+ ### FieldWidget:
+ 
+ * Create a Crop Type (`admin/config/media/crop`)
+-* Create ImageStyles  
++* Create ImageStyles
+ * add Manual crop effect, using your Crop Type, (to apply your crop selection).
+ * Create an Image field.
+ * In its form display, at (`admin/structure/types/manage/page/form-display`):
+-* set the widget for your field to ImageWidgetCrop 
++* set the widget for your field to ImageWidgetCrop
+ * at select your crop types in the Crop settings list. You can configure the
+   widget to create different crops on each crop types. For example, if
+   you have an editorial site, you need to display an image on different
+@@ -118,7 +116,7 @@ ImageWidgetCrop can be used in different contexts.
+ 
+ * The (`image_crop`) element are already implemented to use,  an general
+   configuration of module.
+-* In its ImageWidgetCrop general configuration, at 
++* In its ImageWidgetCrop general configuration, at
+   (`admin/config/media/crop-widget`):
+ * open (`GENERAL CONFIGURATION`) fieldset.
+ * at select your crop types in the Crop settings list. You can configure the
+@@ -227,7 +225,8 @@ All of these modules are supported and tested with Image Widget Crop.
+ * [Automated Crop]: Soon Image Widget Crop use this service to provide a
+   powerful feature request (Automatic crop).
+ 
+-[Cropper]: https://github.com/fengyuanchen/cropper
++[v1.6.2]: https://github.com/fengyuanchen/cropperjs/releases/tag/v1.6.2
++[Cropper.js]: https://github.com/fengyuanchen/cropperjs
+ [Crop API]: https://github.com/drupal-media/crop
+ [IMCE]: https://www.drupal.org/project/imce
+ [File (Field) Paths]: https://www.drupal.org/project/filefield_paths
+diff --git a/image_widget_crop.install b/image_widget_crop.install
+index 4026ecd..2471743 100644
+--- a/image_widget_crop.install
++++ b/image_widget_crop.install
+@@ -24,11 +24,11 @@ function image_widget_crop_requirements($phase) {
+       // If libraries module is active check if folder is malformed.
+       if ($is_local
+         && \Drupal::moduleHandler()->moduleExists('libraries')
+-        && ($info = libraries_detect('cropper'))
++        && ($info = libraries_detect('cropperjs'))
+         && (!file_exists($info['library path'] . '/dist/cropper.min.' . $type) && !file_exists($info['library path'] . '/cropper.min.' . $type))) {
+         $error[] = t("<strong>:type</strong> file : Libraries module is active but an error detected with your cropper libraries configuration. To use cropper library with <i>'libraries'</i> module you must have the following structure <i>`:libraries_cropper`</i>", [
+           ':type' => strtoupper($type),
+-          ':libraries_cropper' => '/libraries/cropper/dist/cropper.min.' . $type,
++          ':libraries_cropper' => '/libraries/cropperjs/dist/cropper.min.' . $type,
+         ]);
+       }
+     }
+@@ -64,3 +64,25 @@ function image_widget_crop_update_8001() {
+     ->set('settings.notify_apply', FALSE)
+     ->save();
+ }
++
++/**
++ * Update to cropperjs if using cropper from CDN.
++ */
++function image_widget_crop_update_8002() {
++  $current_js = \Drupal::config('image_widget_crop.settings')->get('settings.library_url');
++  $current_css = \Drupal::config('image_widget_crop.settings')->get('settings.css_url');
++
++  // Only update if the current URLs are pointing to the old 'cropper' library.
++  $old_library_base = 'https://cdnjs.cloudflare.com/ajax/libs/cropper/';
++
++  if (strpos($current_js, $old_library_base) === 0) {
++    \Drupal::service('config.factory')->getEditable('image_widget_crop.settings')
++      ->set('settings.library_url', 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js')
++      ->save();
++  }
++  if (strpos($current_css, $old_library_base) === 0) {
++    \Drupal::service('config.factory')->getEditable('image_widget_crop.settings')
++      ->set('settings.css_url', 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css')
++      ->save();
++  }
++}
+diff --git a/image_widget_crop.libraries.yml b/image_widget_crop.libraries.yml
+index 5c19f72..549e789 100644
+--- a/image_widget_crop.libraries.yml
++++ b/image_widget_crop.libraries.yml
+@@ -6,7 +6,7 @@ cropper:
+     - core/jquery
+ 
+ cropper.integration:
+-  version: 2.2
++  version: 2.3
+   js:
+     js/ImageWidgetCrop.js: {}
+     js/ImageWidgetCropType.js: {}
+diff --git a/image_widget_crop.module b/image_widget_crop.module
+index 3123649..3b6d5a2 100644
+--- a/image_widget_crop.module
++++ b/image_widget_crop.module
+@@ -5,8 +5,8 @@
+  * Contains image_widget_crop.module.
+  */
+ 
+-define('IMAGE_WIDGET_CROP_JS_CDN', 'https://cdnjs.cloudflare.com/ajax/libs/cropper/4.0.0/cropper.min.js');
+-define('IMAGE_WIDGET_CROP_CSS_CDN', 'https://cdnjs.cloudflare.com/ajax/libs/cropper/4.0.0/cropper.min.css');
++define('IMAGE_WIDGET_CROP_JS_CDN', 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js');
++define('IMAGE_WIDGET_CROP_CSS_CDN', 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css');
+ 
+ use Drupal\Core\Entity\EntityInterface;
+ use Drupal\Core\Form\FormStateInterface;
+@@ -43,8 +43,8 @@ function image_widget_crop_libraries_info() {
+   $libraries = [
+     'cropper' => [
+       'name' => 'cropper',
+-      'vendor url' => 'https://github.com/fengyuanchen/cropper',
+-      'download url' => 'https://cdnjs.com/libraries/cropper',
++      'vendor url' => 'https://github.com/fengyuanchen/cropperjs',
++      'download url' => 'https://cdnjs.com/libraries/cropperjs/1.6.2',
+       'version arguments' => [
+         'file' => 'cropper.min.js',
+         'pattern' => '/Cropper v(.*)/',
+@@ -99,7 +99,7 @@ function image_widget_crop_library_info_alter(&$libraries, $extension) {
+   }
+   // If Libraries exist and cropper library is available via Libraries API.
+   elseif (\Drupal::moduleHandler()->moduleExists('libraries')
+-    && ($info = libraries_detect('cropper'))
++    && ($info = libraries_detect('cropperjs'))
+     && $info['installed']) {
+     $libraries['cropper']['version'] = $info['version'];
+     foreach ($info['files'] as $type => $files) {
+diff --git a/js/ImageWidgetCropType.js b/js/ImageWidgetCropType.js
+index 4475f61..847576e 100644
+--- a/js/ImageWidgetCropType.js
++++ b/js/ImageWidgetCropType.js
+@@ -492,17 +492,16 @@
+     this.$image
+       .on('ready.iwc.cropper', this.cropperReady.bind(this))
+       .on('cropend.iwc.cropper', this.cropEnd.bind(this))
+-      .on('cropmove.iwc.cropper', this.cropMove.bind(this))
+-      .cropper(this.options);
++      .on('cropmove.iwc.cropper', this.cropMove.bind(this));
+ 
+-    this.cropper = this.$image.data('cropper');
++    this.cropper = new Cropper(this.$image[0], this.options);
+     this.options = this.cropper.options;
+ 
+     // If "Show default crop" is checked apply default crop.
+     if (this.showDefaultCrop) {
+       // All data returned by cropper plugin multiple with delta in order to get
+       // proper crop sizes for original image.
+-      this.setValue(this.$image.cropper('getData'), this.naturalDelta);
++      this.setValue(this.cropper.getData(), this.naturalDelta);
+       this.$wrapper.trigger('summaryUpdated');
+     }
+   };
+@@ -636,14 +635,14 @@
+     }
+ 
+     // Get previous data for cropper.
+-    var canvasDataOld = this.$image.cropper('getCanvasData');
+-    var cropBoxData = this.$image.cropper('getCropBoxData');
++    var canvasDataOld = this.cropper.getCanvasData();
++    var cropBoxData = this.cropper.getCropBoxData();
+ 
+     // Re-render cropper.
+-    this.$image.cropper('render');
++    this.cropper.restore();
+ 
+     // Get new data for cropper and calculate resize ratio.
+-    var canvasDataNew = this.$image.cropper('getCanvasData');
++    var canvasDataNew = this.cropper.getCanvasData();
+     var ratio = 1;
+     if (canvasDataOld.width !== 0) {
+       ratio = canvasDataNew.width / canvasDataOld.width;
+@@ -653,7 +652,7 @@
+     $.each(cropBoxData, function (index, value) {
+       cropBoxData[index] = value * ratio;
+     });
+-    this.$image.cropper('setCropBoxData', cropBoxData);
++    this.cropper.setCropBoxData(cropBoxData);
+ 
+     this.updateHardLimits();
+     this.updateSoftLimits();
+diff --git a/modules/image_widget_crop_examples/config/optional/image_widget_crop.settings.yml b/modules/image_widget_crop_examples/config/optional/image_widget_crop.settings.yml
+index 5c2fcd2..f647ea0 100644
+--- a/modules/image_widget_crop_examples/config/optional/image_widget_crop.settings.yml
++++ b/modules/image_widget_crop_examples/config/optional/image_widget_crop.settings.yml
+@@ -1,6 +1,6 @@
+ settings:
+-  library_url: 'https://cdnjs.cloudflare.com/ajax/libs/cropper/4.0.0/cropper.min.js'
+-  css_url: 'https://cdnjs.cloudflare.com/ajax/libs/cropper/4.0.0/cropper.min.css'
++  library_url: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js'
++  css_url: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css'
+   crop_preview_image_style: crop_thumbnail
+   crop_list:
+     crop_16_9: crop_16_9
+diff --git a/src/Form/CropWidgetForm.php b/src/Form/CropWidgetForm.php
+index b25eb24..1606bf6 100644
+--- a/src/Form/CropWidgetForm.php
++++ b/src/Form/CropWidgetForm.php
+@@ -74,7 +74,7 @@ class CropWidgetForm extends ConfigFormBase {
+    * {@inheritdoc}
+    */
+   public function buildForm(array $form, FormStateInterface $form_state) {
+-    $url = 'https://cdnjs.com/libraries/cropper';
++    $url = 'https://cdnjs.com/libraries/cropperjs';
+     $cdn_js = IMAGE_WIDGET_CROP_JS_CDN;
+     $cdn_css = IMAGE_WIDGET_CROP_CSS_CDN;
+ 

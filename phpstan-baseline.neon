@@ -1,0 +1,148 @@
+parameters:
+	ignoreErrors:
+		-
+			message: """
+				#^Call to deprecated method isType\\(\\) of class PHPUnit\\\\Framework\\\\Assert\\:
+				https\\://github\\.com/sebastianbergmann/phpunit/issues/6052$#
+			"""
+			count: 1
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerGetPathTest.php
+
+		-
+			message: """
+				#^Call to deprecated method returnCallback\\(\\) of class PHPUnit\\\\Framework\\\\TestCase\\:
+				Use \\<code\\>\\$double\\-\\>willReturnCallback\\(\\)\\</code\\> instead of \\<code\\>\\$double\\-\\>will\\(\\$this\\-\\>returnCallback\\(\\)\\)\\</code\\>$#
+			"""
+			count: 1
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerGetPathTest.php
+
+		-
+			message: """
+				#^Call to deprecated method returnValue\\(\\) of class PHPUnit\\\\Framework\\\\TestCase\\:
+				Use \\<code\\>\\$double\\-\\>willReturn\\(\\)\\</code\\> instead of \\<code\\>\\$double\\-\\>will\\(\\$this\\-\\>returnValue\\(\\)\\)\\</code\\>$#
+			"""
+			count: 18
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerGetPathTest.php
+
+		-
+			message: """
+				#^Call to deprecated method returnValue\\(\\) of class PHPUnit\\\\Framework\\\\TestCase\\:
+				Use \\<code\\>\\$double\\-\\>willReturn\\(\\)\\</code\\> instead of \\<code\\>\\$double\\-\\>will\\(\\$this\\-\\>returnValue\\(\\)\\)\\</code\\>$#
+			"""
+			count: 1
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerTestBase.php
+
+		-
+			message: """
+				#^Call to deprecated method isType\\(\\) of class PHPUnit\\\\Framework\\\\Assert\\:
+				https\\://github\\.com/sebastianbergmann/phpunit/issues/6052$#
+			"""
+			count: 3
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerUpdatePathDataTest.php
+
+		-
+			message: """
+				#^Call to deprecated method returnCallback\\(\\) of class PHPUnit\\\\Framework\\\\TestCase\\:
+				Use \\<code\\>\\$double\\-\\>willReturnCallback\\(\\)\\</code\\> instead of \\<code\\>\\$double\\-\\>will\\(\\$this\\-\\>returnCallback\\(\\)\\)\\</code\\>$#
+			"""
+			count: 6
+			path: docroot/modules/custom/app_module/tests/src/Unit/AppPathManagerUpdatePathDataTest.php
+
+		-
+			message: """
+				#^Call to deprecated method clearCachedDefinitions\\(\\) of class Drupal\\\\Core\\\\Asset\\\\LibraryDiscoveryCollector\\:
+				in drupal\\:11\\.1\\.0 and is removed from drupal\\:12\\.0\\.0\\. Use
+				LibraryDiscoveryCollector\\:\\:clear\\(\\) instead\\.$#
+			"""
+			count: 2
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_application_page/cgov_application_page.module
+
+		-
+			message: """
+				#^Call to deprecated function field_purge_batch\\(\\)\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Field\\\\FieldPurger\\:\\:purgeBatch\\(\\) instead\\.$#
+			"""
+			count: 2
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_blog/cgov_blog.install
+
+		-
+			message: "#^Result of function field_purge_batch \\(void\\) is used\\.$#"
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_blog/cgov_blog.install
+
+		-
+			message: """
+				#^Call to deprecated function field_purge_batch\\(\\)\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Field\\\\FieldPurger\\:\\:purgeBatch\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_core/src/CgovCoreTools.php
+
+		-
+			message: """
+				#^Call to deprecated function field_purge_batch\\(\\)\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Field\\\\FieldPurger\\:\\:purgeBatch\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_home_landing/cgov_home_landing.install
+
+		-
+			message: """
+				#^Call to method view\\(\\) of deprecated class Drupal\\\\node\\\\Controller\\\\NodeViewController\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Entity\\\\Controller\\\\EntityViewController instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_syndication/src/Controller/CgovSyndicationController.php
+
+		-
+			message: """
+				#^Class Drupal\\\\cgov_syndication\\\\Controller\\\\CgovSyndicationController extends deprecated class Drupal\\\\node\\\\Controller\\\\NodeViewController\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Entity\\\\Controller\\\\EntityViewController instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_syndication/src/Controller/CgovSyndicationController.php
+
+		-
+			message: """
+				#^Call to deprecated function system_region_list\\(\\)\\:
+				in drupal\\:11\\.4\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\:\\:service\\('theme_handler'\\)\\-\\>getTheme\\(\\)\\-\\>listAllRegions\\(\\) or
+				  \\\\Drupal\\:\\:service\\('theme_handler'\\)\\-\\>getTheme\\(\\)\\-\\>listVisibleRegions\\(\\)
+				  instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/cgov_yaml_content/src/Service/CgovYamlContentEventSubscriber.php
+
+		-
+			message: """
+				#^Call to deprecated method revisionIds\\(\\) of class Drupal\\\\node\\\\NodeStorage\\:
+				in drupal\\:11\\.3\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use an
+				  entity query instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/modules/custom/pdq_core/src/RevisionPruner.php
+
+		-
+			message: """
+				#^Call to deprecated function theme_get_setting\\(\\)\\:
+				in drupal\\:11\\.3\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\:\\:service\\('Drupal\\\\Core\\\\Extension\\\\ThemeSettingsProvider'\\)\\-\\>getSetting\\(\\)
+				  instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/themes/custom/ncids_trans/ncids_trans.theme
+
+		-
+			message: """
+				#^Call to deprecated function theme_get_setting\\(\\)\\:
+				in drupal\\:11\\.3\\.0 and is removed from drupal\\:13\\.0\\.0\\. Use
+				  \\\\Drupal\\:\\:service\\('Drupal\\\\Core\\\\Extension\\\\ThemeSettingsProvider'\\)\\-\\>getSetting\\(\\)
+				  instead\\.$#
+			"""
+			count: 1
+			path: docroot/profiles/custom/cgov_site/themes/custom/ncids_trans/theme-settings.php
