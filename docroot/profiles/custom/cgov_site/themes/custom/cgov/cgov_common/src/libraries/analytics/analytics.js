@@ -123,25 +123,6 @@ $(document).ready(function () {
       });
     });
 
-  // This is for cancer type hompage tracking.
-  $(".cthp-card-container .cthpCard").each(function (i, el) {
-    $(el).on("click.analytics", "a", function (event) {
-      var $this = $(this);
-      var cardTitle = $this.closest(".cthpCard").find("h2:first").text();
-      var linkText = $this.text();
-      var container = "CTHP";
-      var containerIndex = i + 1;
-
-      NCIAnalytics.CardClick(
-        this,
-        cardTitle,
-        linkText,
-        container,
-        containerIndex
-      );
-    });
-  });
-
   // Track clicks on on Topic Page Featured Card
   // Used by the 2 card feature row on mini landing pages.
   $(".topic-feature .feature-card").each(function (i, el) {
