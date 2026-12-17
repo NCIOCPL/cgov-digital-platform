@@ -59,10 +59,6 @@ export const lang = {
     en: 'Start your search at any time.',
     es: 'Comienzo su búsqueda en cualquier momento.'
   },
-  CTHPDropdown_Label: {
-    en: 'View more information',
-    es: 'Vea más información'
-  },
   More_Information: {
     en: 'More Information',
     es: 'Más Información'
