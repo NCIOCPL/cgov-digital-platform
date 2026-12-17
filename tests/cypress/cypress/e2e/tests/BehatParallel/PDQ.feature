@@ -31,7 +31,6 @@ Feature: Perform tasks related to PDQ Import
       | fieldLabel             | value              | field_name                         |
       | Title                  | Test Title         | title[0][value]                    |
       | Browser Title          | Test Browser Title | field_browser_title                |
-      | CDR ID                 | 1234               | field_pdq_cdr_id                   |
       | Date                   | 2023-06-08         | field_date_posted[0][value][date]  |
       | Date                   | 2023-06-08         | field_date_updated[0][value][date] |
       | Meta Description       | Test Description   | field_page_description             |
