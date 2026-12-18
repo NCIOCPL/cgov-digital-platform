@@ -9,12 +9,14 @@ Feature: Create biography
         Then page title is "Create Biography"
         When user selects test site section
         And user fills out the following fields
-            | fieldLabel       | value                        | field_name             |
-            | Pretty URL       | biography                    | field_pretty_url       |
-            | Full Name        | Full Name                    | title[0][value]        |
-            | Browser Title    | Biography                    | field_browser_title    |
-            | Meta Description | Biography - Meta Description | field_page_description |
-            | First Name       | FirstName                    | field_first_name       |
-            | Last Name        | LastName                     | field_last_name        |
+            | fieldLabel              | value                        | field_name             |
+            | Pretty URL              | biography                    | field_pretty_url       |
+            | Full Name               | Full Name                    | title[0][value]        |
+            | Browser Title           | Biography                    | field_browser_title    |
+            | Meta Description        | Biography - Meta Description | field_page_description |
+            | First Name              | FirstName                    | field_first_name       |
+            | Last Name               | LastName                     | field_last_name        |
+            | LinkedIn Profile Handle | profilename                  | field_linkedin_handle  |
         And user selects "Published" from "Save as" dropdown
         Then user saves the content page
+        And I should see a link to "https://www.linkedin.com/in/profilename"
