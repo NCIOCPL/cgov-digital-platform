@@ -15,4 +15,7 @@ pushd ../../../modules/custom/nci_definition
 npm run test
 popd
 
-# There are no tests for nci_ckeditor5_enhancements.
+# Test nci_ckeditor5_enhancements.
+pushd ../../../modules/custom/nci_ckeditor5_enhancements
+npm run test
+popd

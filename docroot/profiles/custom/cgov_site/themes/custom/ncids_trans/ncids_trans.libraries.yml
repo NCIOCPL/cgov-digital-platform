@@ -28,17 +28,6 @@ ncids-inner-minimal:
   js:
     dist/js/ncids-inner-minimal.js: { preprocess: false }
 
-## New inner page common css/js which will be used until
-## we finish building the WYSIWYG
-ncids-trans-common:
-  css:
-    theme:
-      dist/css/ncids-trans-common.css: { preprocess: false }
-  js:
-    dist/js/ncids-trans-common.js: { preprocess: false }
-  dependencies:
-    - ncids_trans/jqueryandui
-
 #####################
 ## NOTE: In the libraries below notice how there is a dependency on the global library.
 ## This is because attach_library does not care about order. If we add the dependencies
@@ -161,15 +150,6 @@ press-release:
   dependencies:
     - ncids_trans/ncids-inner-minimal
 
-cancer-research:
-  css:
-    theme:
-      dist/css/cancer-research.css: { preprocess: false }
-  js:
-    dist/js/cancer-research.js: { preprocess: false }
-  dependencies:
-    - ncids_trans/ncids-trans-common
-
 event:
   css:
     theme:
@@ -187,15 +167,6 @@ blogs:
     dist/js/blogs.js: { preprocess: false }
   dependencies:
     - ncids_trans/ncids-inner-minimal
-
-cthp:
-  css:
-    theme:
-      dist/css/cthp.css: { preprocess: false }
-  js:
-    dist/js/cthp.js: { preprocess: false }
-  dependencies:
-    - ncids_trans/ncids-global
 
 cts-app:
   css:

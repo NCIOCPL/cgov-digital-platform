@@ -10,11 +10,8 @@
 2. We have related resources on multiple content types which:
    * Allow a list of Internal and External Link paragraph items
    * It only allows a List with titles
-3. The Cancer Research Pages used on CTHPs allow:
-   * List of Internal and External Link paragraph items
-   * This displays as a List with Dates, Titles and Descriptions
-4. The Press Release archive listing is driven by a view and displays its items as List with titles and dates
-5. The Press Release archive listing on the news and events home is driven by a view and displays its items as List with titles and dates
+3. The Press Release archive listing is driven by a view and displays its items as List with titles and dates
+4. The Press Release archive listing on the news and events home is driven by a view and displays its items as List with titles and dates
 
 All of these lists should share the rendering of the markup. Yes, there are slight differences such as show date, don't show date, however the visual styling is consistent for each list's display elements.
 

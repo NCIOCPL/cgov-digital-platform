@@ -37,7 +37,7 @@ $text-icon-help-border-size: 2px;
 	margin-right: 0.25em;
 }
 
-.feature-card .image-hover a.icon-exit-notification, .cthp-card-image a.icon-exit-notification {
+.feature-card .image-hover a.icon-exit-notification {
 	position: absolute;
 	right: 0;
 	bottom: 0;
@@ -52,24 +52,7 @@ $text-icon-help-border-size: 2px;
 		.feature-card .image-hover a.icon-exit-notification {
 			font-size: .7em;
 		}
-		.cthp-card-image a.icon-exit-notification {
-			display: none;
-		}
 	}
-// the cthp cards produce multiple links (around image and caption) this hides the exit disclaimer from the caption.
-@include bp(medium-up) {
-	.cgvcancertypehome .cardBody .icon-exit-notification {
-		display: none;
-	}
-}
-.cthp-card-image {
-	position: relative;
-}
-.cthp-card-image .icon-exit-notification {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-}
 .CDR_audiofile {
 	@include svg-sprite(volume-up-blue);
 	display: inline-block;

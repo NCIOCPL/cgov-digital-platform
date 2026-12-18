@@ -19,8 +19,6 @@
   Used in:
     * Managed Lists
     * Related Resources
-    * CTHP Guide Card More Information
-    * CTHP Cancer Research Card
 #}
 {% macro list_item_title(title, url, media_link_type, file_type, file_size, file_ext) %}
   {% if media_link_type == 'Infographic' %}
@@ -132,44 +130,6 @@
     </div>
   </li>
 {% endmacro %}
-
-{#
-  Title, date, and description.
-
-  Used in:
-    * Cancer Research Pages
-#}
-{% macro list_item_title_date_desc(title, date, description, url, has_title_heading, media_link_type, file_type, file_size, file_ext) %}
-  {% if media_link_type == 'Infographic' %}
-    {% set liClasslist = "infographic-list-item infographic list-item title-desc" %}
-  {% elseif media_link_type == 'Video' %}
-    {% set liClasslist = "video-list-item video list-item title-desc" %}
-  {% elseif media_link_type == 'File' %}
-    {% set liClasslist = "file-list-item file list-item title-desc" %}
-  {% else %}
-    {% set liClasslist = "general-list-item general list-item title-desc" %}
-  {% endif %}
-  <li class="{{ liClasslist }}">
-    <div class="title-and-desc title desc container">
-      {{ _self._output_list_title(title, url, has_title_heading, media_link_type, file_type, file_size, file_ext) }}
-      {{ _self._output_list_desc_date(description, date) }}
-    </div>
-  </li>
-{% endmacro %}
-
-
-{#
-  Title
-
-  Used in:
-    * CTHP Research Block
-#}
-{% macro list_item_cthp_research_media(title, date, url, has_title_heading, media_link_type, file_type, file_size, file_ext)%}
-  <p>
-    {{ _self._output_list_title(title, url, has_title_heading, media_link_type, file_type, file_size, file_ext) }}
-  </p>
-{% endmacro %}
-
 
 {#
   Title, description, and image.

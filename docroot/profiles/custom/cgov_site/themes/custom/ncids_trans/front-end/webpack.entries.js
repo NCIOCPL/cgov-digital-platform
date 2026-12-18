@@ -60,10 +60,6 @@ module.exports = {
 		__dirname,
 		'src/entrypoints/ncids-application-page-no-left-nav/ncids-application-page-no-left-nav.ts'
 	),
-	'ncids-trans-common': path.resolve(
-		__dirname,
-		'src/entrypoints/ncids-trans-common/ncids-trans-common.ts'
-	),
 	'cancer-center': path.resolve(
 		__dirname,
 		'src/entrypoints/cancer-center/cancer-center.ts'
@@ -72,13 +68,8 @@ module.exports = {
 		__dirname,
 		'src/entrypoints/press-release/press-release.ts'
 	),
-	'cancer-research': path.resolve(
-		__dirname,
-		'src/entrypoints/cancer-research/cancer-research.ts'
-	),
 	blogs: path.resolve(__dirname, 'src/entrypoints/blogs/blogs.ts'),
 	biography: path.resolve(__dirname, 'src/entrypoints/biography/biography.ts'),
-	cthp: path.resolve(__dirname, 'src/entrypoints/cthp/cthp.ts'),
 	event: path.resolve(__dirname, 'src/entrypoints/event/event.ts'),
 	'app-module': path.resolve(
 		__dirname,

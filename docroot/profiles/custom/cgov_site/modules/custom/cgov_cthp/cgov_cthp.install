@@ -2,21 +2,18 @@
 
 /**
  * @file
- * Contains cgov_cthp.install.
+ * Update functions for the Cancer Type Home Page module.
  */
 
 /**
- * Implements hook_install().
- *
- * Perform actions to set up the site for this profile.
- *
- * @see system_install()
+ * Allow unused CTHP card theme and title field storages to be removed.
  */
-function cgov_cthp_install() {
-  // Get our helper.
-  $siteHelper = \Drupal::service('cgov_core.tools');
-
-  // Add content type permissions.
-  $siteHelper->addContentTypePermissions('cgov_cthp', ['content_author']);
-
+function cgov_cthp_update_11001(): void {
+  $factory = \Drupal::configFactory();
+  foreach (['field_cthp_card_theme', 'field_cthp_card_title'] as $field_name) {
+    $config = $factory->getEditable('field.storage.paragraph.' . $field_name);
+    if ($config->get('persist_with_no_fields')) {
+      $config->set('persist_with_no_fields', FALSE)->save(TRUE);
+    }
+  }
 }
