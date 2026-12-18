@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Update functions for the Cancer Type Home Page module.
+ */
+
+/**
+ * Allow unused CTHP card theme and title field storages to be removed.
+ */
+function cgov_cthp_update_11001(): void {
+  $factory = \Drupal::configFactory();
+  foreach (['field_cthp_card_theme', 'field_cthp_card_title'] as $field_name) {
+    $config = $factory->getEditable('field.storage.paragraph.' . $field_name);
+    if ($config->get('persist_with_no_fields')) {
+      $config->set('persist_with_no_fields', FALSE)->save(TRUE);
+    }
+  }
+}
