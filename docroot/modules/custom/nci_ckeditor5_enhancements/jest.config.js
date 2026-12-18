@@ -7,7 +7,7 @@ module.exports = {
   testPathIgnorePatterns: [
     '\\.dom\\.js$',
   ],
-  roots: ['<rootDir>/js/ckeditor5_plugins/**/src'],
+  roots: ['<rootDir>/js/ckeditor5_plugins'],
   coverageThreshold: {
     global: {
       lines: 85,
